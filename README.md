@@ -1,5 +1,7 @@
 # MOGRA
 
+![MOGRA routes for HTTPS, onion, xsmog and the private IP pilot](docs/assets/routes.svg)
+
 MOGRA is an independent Linux SOCKS5 service. Installing MOGRA installs the published XSIAR Python library as its cryptographic dependency. Run `mogra start` to launch private Tor and i2pd processes, generate local routing identities and open the local proxy. The engines discover peers using their networks' directories and build encrypted routes automatically. The first connection can take several minutes while peers and tunnels become available.
 
 | Address | Automatic route |

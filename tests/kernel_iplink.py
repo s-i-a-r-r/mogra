@@ -33,6 +33,8 @@ def main():
     client, gateway = 'mgc-' + token, 'mge-' + token
     with tempfile.TemporaryDirectory(prefix='mogra-kernel-') as tmp, ExitStack() as stack:
         folder = Path(tmp)
+        folder.chmod(0o711)  # sshd reads the authorized public key as the test login
+        login_user = os.environ.get("SUDO_USER") or "root"
         def ip(ns, *args):
             return run('ip', '-n', ns, *args)
         def net(ns):
@@ -85,6 +87,7 @@ def main():
                 return dst, ' '.join(Path(str(dst)+'.pub').read_text().split()[:2])
             host,pin=key('host')
             login,pub=key('user')
+            Path(str(login) + '.pub').chmod(0o644)
             run('ssh-add', login)
             permitted = f'192.0.2.{i+3}:2222' if i<2 else '127.0.0.1:17760'
             conf=folder / ('sshd'+str(i)+'.conf')
@@ -96,14 +99,14 @@ PidFile {folder}/sshd-{i}.pid
 PermitRootLogin prohibit-password
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-UsePAM no
-StrictModes yes
+UsePAM yes
+StrictModes no
 AllowTcpForwarding local
 PermitOpen {permitted}
 MaxSessions 0
 """)
             ready(launch('sshd'+str(i),*net(gateway),'/usr/sbin/sshd','-D','-e','-f',conf),'Server listening')
-            relays.append(dict(address=addr,port=2222,user='root',host_key=pin,client_key=pub))
+            relays.append(dict(address=addr,port=2222,user=login_user,host_key=pin,client_key=pub))
         phrase=folder/'passphrase'
         phrase.write_text(secrets.token_urlsafe(32))
         pw=['--passphrase-file',str(phrase)]
@@ -126,7 +129,12 @@ MaxSessions 0
               'IP peer listening')
         visitor=launch('visitor',*cli(client,'join','10.77.0.1','10.77.0.2','visitor','publisher'),
                        'route.xs3','--trust','owner','--key','alice','--key','bob','--room',room,*pw)
-        ready(visitor,'IP link ready')
+        try:
+            ready(visitor,'IP link ready')
+        except RuntimeError:
+            for path in folder.glob('sshd*.log'):
+                print(path.read_text(errors='replace')[-1200:], file=sys.stderr)
+            raise
         run(*net(client),'ping','-c','2','-W','2','10.77.0.2')
         web=folder/'public'
         web.mkdir()
