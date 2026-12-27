@@ -105,6 +105,8 @@ def main(argv=None):
             sub.add_argument("--key", type=Path, action="append")
             sub.add_argument("--passphrase-file", type=Path)
             sub.add_argument("--factor-file", type=Path)
+    browse = ops.add_parser("browser", help="Open an isolated, temporary Firefox session on Wayland")
+    browse.add_argument("--room", default="default")
     pub = ops.add_parser("publish", help="Publish a local web server at a persistent native address")
     pub.add_argument("--room", default="default")
     pub.add_argument("--name", default="site")
@@ -123,7 +125,11 @@ def main(argv=None):
             print("Profile format valid")
             return 0
         state = room_path(parsed.room)
-        if parsed.op == "publish":
+        if parsed.op == "browser":
+            from . import browser
+
+            browser.launch(state)
+        elif parsed.op == "publish":
             from .site import serve_site
 
             check(ROOM.fullmatch(parsed.name), "Invalid local site name")

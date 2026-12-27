@@ -1,4 +1,4 @@
-.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a2" "User Commands"
+.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a3" "User Commands"
 .SH NAME
 mogra \- browse overlay sites, publish native sites and run a private IP link
 .SH SYNOPSIS
@@ -7,6 +7,9 @@ mogra \- browse overlay sites, publish native sites and run a private IP link
 .br
 .B mogra
 .RI "start PACKET --trust SIGNER --key HOLDER [--key HOLDER ...] [--room NAME]"
+.br
+.B mogra
+.RI "browser [--room NAME]"
 .br
 .B mogra
 .RI "status|stop [--room NAME]"
@@ -28,6 +31,12 @@ The default room is default and the port is 17650.
 Public HTTPS uses port 443. A site publisher runs in the foreground and
 forwards to a loopback origin. Keep the full printed hostname.
 Status reports the local listener. A successful fetch confirms a particular route.
+.SH ISOLATED FIREFOX
+Run mogra browser in a Wayland session after starting an automatic room.
+Requires native Firefox, bubblewrap and permitted user and network namespaces.
+Browser traffic uses a room socket from a loopback-only network.
+WebRTC and WebGL are disabled. Fingerprinting remains possible.
+Profile and downloads are temporary. Other applications are unaffected.
 .SH SIGNED PROFILES
 Supply the signed route packet, a trusted signer, and every required holder.
 The signed listening port is used. Optional --passphrase-file and --factor-file

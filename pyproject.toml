@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.3.0a2"
+version = "0.3.0a3"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
 description = "Linux SOCKS5 proxy for HTTPS and onion sites over Tor and XSIAR-authenticated .xsmog sites over I2P"

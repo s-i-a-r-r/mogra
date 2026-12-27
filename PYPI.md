@@ -1,8 +1,14 @@
 ![MOGRA • Linux networking with Tor, I2P and XSIAR](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/mogra-banner.svg)
 
-**Linux · Python 3.11+ · 0.3.0a2 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/docs/ip-pilot.md) · [Privacy review](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md)
+**Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start) · [Publish](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) · [IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/docs/ip-pilot.md) · [Privacy review](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md)
 
-Point a SOCKS5 app at MOGRA. The address selects the network.
+Start one local proxy. MOGRA chooses Tor or I2P from the address you open.
+
+| I want to… | Use | What to expect |
+| --- | --- | --- |
+| Browse in a fresh Firefox session | [Isolated Firefox](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#isolated-firefox) | Temporary profile on a compatible Wayland desktop |
+| Use an existing app | [SOCKS5 settings](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#other-apps) | Configure each app and its DNS separately |
+| Host a page | [Publish a site](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) | A persistent `.xsmog` address |
 
 ![Public HTTPS uses a Tor exit. Onion services use Tor rendezvous. Native .xsmog sites use I2P and XSIAR. The separate Linux IP pilot uses three SSH relays.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/routes.svg)
 
@@ -14,17 +20,36 @@ Point a SOCKS5 app at MOGRA. The address selects the network.
 sudo apt-get install tor i2pd python3-venv
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install mogra-service==0.3.0a2
+python -m pip install mogra-service==0.3.0a3
 ```
 
-**2 · Start** as your normal user.
+**2 · Start** as your normal user. Upgrading an active room? Close its browser, run `mogra stop`, then restart the room to create its new socket.
 
 ```sh
 mogra service start
 mogra status
 ```
 
-**3 · Connect** each app that should use MOGRA.
+**3 · Choose how to connect**
+
+### Isolated Firefox
+
+![Firefox passes names to the room over SOCKS. The browser has no external DNS or UDP route. Fingerprinting remains possible.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/browser.svg)
+
+On a compatible Debian 13 Wayland desktop, use native Firefox ESR and Bubblewrap.
+
+```sh
+sudo apt-get install bubblewrap firefox-esr
+mogra browser
+```
+
+Each launch gets a temporary profile. **Downloads and browser state disappear when the session closes.** WebRTC and WebGL are disabled. Sign-ins, timing and browser characteristics can still identify you.
+
+[Requirements and troubleshooting](https://github.com/s-i-a-r-r/mogra/blob/main/docs/browser.md)
+
+### Other apps
+
+Configure each app separately. These settings alone leave direct network access available.
 
 ![Select SOCKS5, host 127.0.0.1, port 17650, and enable proxy DNS.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/settings.svg)
 
@@ -35,7 +60,7 @@ mogra status
 | Stop that room | `mogra stop --room work` |
 | Stop the default room | `mogra stop` |
 
-**Running** means the listener is ready. A successful fetch confirms that destination. Allow time for the first circuit or tunnel to form.
+**Running** means the local listener is ready. A successful fetch confirms that destination. Allow time for the first circuit or tunnel to form.
 
 ## Publish a site
 
@@ -52,7 +77,7 @@ Copy the **full printed hostname** into your configured browser with `http://` i
 
 The persistent publisher signer is separate from the six fresh pairs. Anyone who can read the saved identity and its unlock material can reuse it. [Key lifetimes and backups](https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md#keys-and-connections)
 
-## Privacy boundaries
+## Ordinary proxy boundaries
 
 ![Only configured SOCKS TCP and proxy-resolved names follow these routes. Other apps, UDP, local DNS, logins and cookies remain outside proxy control.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/coverage.svg)
 

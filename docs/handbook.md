@@ -1,8 +1,14 @@
 # MOGRA service handbook
 
-Linux development snapshot 0.3.0a2 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
+Linux development snapshot 0.3.0a3 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
 
 [How routing works](#how-routing-works) · [Install and connect](#install-and-connect) · [Browse three kinds of site](#browse-three-kinds-of-site) · [Publish a native site](#publish-a-native-site) · [Keys and connections](#keys-and-connections) · [Rooms and stored identities](#rooms-and-stored-identities) · [Privacy boundaries](#privacy-boundaries) · [Troubleshoot a connection](#troubleshoot-a-connection) · [Commands and SSH profiles](#commands-and-ssh-profiles) · [Tests and source map](#tests-and-source-map)
+
+## Isolated Firefox
+
+![Browser isolation](assets/browser.svg)
+
+Use [mogra browser](browser.md) for a disposable Firefox session in a loopback-only namespace. Ordinary SOCKS apps keep their existing network access.
 
 ## How routing works
 

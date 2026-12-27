@@ -105,6 +105,8 @@ async def proxy_loop(profile, directory, admin, stopping, processes, sam_port, s
     if sam_port:
         status += " (automatic mode; overlay circuits build on demand)"
 
+    browser = admin.with_name("browser")
+
     def accept(reader, writer):
         if len(clients) >= (32 if sam_port else 128):
             writer.close()
@@ -138,6 +140,10 @@ async def proxy_loop(profile, directory, admin, stopping, processes, sam_port, s
                 await asyncio.sleep(0.05)
         check(all(p.returncode is None for p in processes), "Relay connection closed")
         servers.append(await asyncio.start_server(accept, "127.0.0.1", profile["listen_port"]))
+        if sam_port:
+            browser.unlink(missing_ok=True)
+            servers.append(await asyncio.start_unix_server(accept, browser))
+            browser.chmod(0o600)
         servers.append(await asyncio.start_unix_server(manage, admin, limit=128))
         print(status, flush=True)
         sys.stdout.close()
@@ -150,6 +156,8 @@ async def proxy_loop(profile, directory, admin, stopping, processes, sam_port, s
             task.cancel()
         await asyncio.gather(*(clients | waiters), return_exceptions=True)
         admin.unlink(missing_ok=True)
+        if sam_port:
+            browser.unlink(missing_ok=True)
         # A stop requester keeps its admin connection open until both routers exit.
         if servers:
             await servers[0].wait_closed()

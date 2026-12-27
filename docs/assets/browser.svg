@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 346" width="960" height="346" role="img"><title>An isolated Firefox session has only loopback and one socket for proxy traffic</title><rect width="960" height="346" rx="22" fill="#102e32"/><g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="30" y="48" fill="#9ee4c3" font-size="31" font-weight="700">mogra browser</text>
+<text x="611" y="44" fill="#c3d8d5" font-size="17" font-weight="700">OPT-IN   /   LINUX WAYLAND</text>
+<rect x="28" y="80" width="252" height="96" rx="11" fill="#20464a"/>
+<text x="46" y="121" fill="#fffdf5" font-size="26" font-weight="700">Firefox</text>
+<text x="46" y="153" fill="#fffdf5" font-size="19" font-weight="400">Fresh profile</text>
+<rect x="354" y="80" width="234" height="96" rx="11" fill="#20464a"/>
+<text x="372" y="121" fill="#9ee4c3" font-size="26" font-weight="700">SOCKS5</text>
+<text x="372" y="153" fill="#fffdf5" font-size="19" font-weight="400">Hostname intact</text>
+<rect x="662" y="80" width="268" height="96" rx="11" fill="#20464a"/>
+<text x="680" y="121" fill="#ffcb7b" font-size="26" font-weight="700">MOGRA room</text>
+<text x="680" y="153" fill="#fffdf5" font-size="19" font-weight="400">Tor or I2P</text>
+<path d="M292 128h49m-8 -8l8 8 -8 8" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<path d="M600 128h49m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<path d="M31 206H928" fill="none" stroke="#4b6b6b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+<text x="33" y="254" fill="#ffcb7b" font-size="23" font-weight="700">Direct DNS</text>
+<text x="33" y="292" fill="#fffdf5" font-size="21" font-weight="400">No external route</text>
+<text x="343" y="254" fill="#ffcb7b" font-size="23" font-weight="700">UDP &amp; WebRTC</text>
+<text x="343" y="292" fill="#fffdf5" font-size="21" font-weight="400">No external UDP</text>
+<text x="653" y="254" fill="#9ee4c3" font-size="23" font-weight="700">Fingerprinting</text>
+<text x="653" y="292" fill="#fffdf5" font-size="21" font-weight="400">Reduced in Firefox</text>
+</g></svg>
