@@ -1,18 +1,25 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.2.0"
+version = "0.3.0a1"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
 description = "Automatic privacy proxy with native XSIAR-encrypted .xsmog sites"
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+
+[project.urls]
+Repository = "https://github.com/s-i-a-r-r/mogra"
+Issues = "https://github.com/s-i-a-r-r/mogra/issues"
 
 [project.scripts]
 mogra = "mogra.__main__:main"
 
 [tool.setuptools]
 packages = ["mogra"]
+
+[tool.setuptools.data-files]
+"share/man/man1" = ["man/mogra.1"]

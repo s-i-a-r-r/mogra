@@ -1,0 +1,61 @@
+.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a1" "User Commands"
+.SH NAME
+mogra \- browse overlay sites, publish native sites and run a private IP link
+.SH SYNOPSIS
+.B mogra
+.RI "[service] start [--room NAME] [--listen-port PORT]"
+.br
+.B mogra
+.RI "start PACKET --trust SIGNER --key HOLDER [--key HOLDER ...] [--room NAME]"
+.br
+.B mogra
+.RI "status|stop [--room NAME]"
+.br
+.B mogra
+.RI "publish --origin-port PORT [--site-port PORT] [--name NAME] [--room NAME]"
+.br
+.B mogra
+.RI "check-profile JSON"
+.br
+.B mogra
+.RI "network serve|join --help"
+.SH DESCRIPTION
+Automatic mode starts local Tor and i2pd processes and a loopback SOCKS5 proxy.
+Use proxy hostname resolution. Public HTTPS and v3 onion sites use Tor.
+Native xsmog connections use I2P and XSIAR.
+.SH BROWSING
+The default room is default and the port is 17650.
+Public HTTPS uses port 443. A site publisher runs in the foreground and
+forwards to a loopback origin. Keep the full printed hostname.
+Status reports the local listener. A successful fetch confirms a particular route.
+.SH SIGNED PROFILES
+Supply the signed route packet, a trusted signer, and every required holder.
+The signed listening port is used. Optional --passphrase-file and --factor-file
+refer to private files. Keep a loaded SSH agent for the three relay hosts.
+.SH EXPERIMENTAL IP LINK
+Use network join on the client and network serve on the exit.
+Both require --interface, --local-ip, --peer-ip, --identity and --peer-key.
+Both accept --port (default 17760), --identity-passphrase-file and
+repeatable --local-route and --peer-route prefixes. Join additionally takes
+a signed route packet, --trust, repeatable --key, and optional --room,
+--factor-file and --passphrase-file. The exit binds loopback.
+Preconfigure an owned TUN with MTU 1280 at each end. One IP family is carried
+per invocation. Select the exit with its signed route. No default route or DNS
+settings are installed. Endpoints authenticate using XSIAR.
+.SH FILES
+/tmp/mogra-<uid>/<room>/ stores runtime controls.
+$XDG_STATE_HOME/mogra/<room>/ stores persistent room and publisher state;
+the default parent is ~/.local/state. ~/.i2pd/mogra-<room>/ stores I2P state.
+.SH EXAMPLES
+.nf
+mogra service start
+mogra status
+curl --noproxy '' --proxy socks5h://127.0.0.1:17650 https://example.org/
+mogra publish --name portal --origin-port 8080
+mogra network join --help
+mogra stop
+.fi
+.SH EXIT STATUS
+Zero indicates success. Status for a stopped room returns one.
+.SH SEE ALSO
+ssh(1), ip(8), curl(1). See docs/handbook.md and docs/ip-pilot.md in the source.

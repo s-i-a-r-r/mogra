@@ -80,7 +80,7 @@ def main(argv=None):
             if not sys.stdout.closed:
                 print(str(exc) or "Worker startup timed out", flush=True)
             return 1
-    p = argparse.ArgumentParser(prog="mogra", description="XSIAR-backed three-relay web proxy")
+    p = argparse.ArgumentParser(prog="mogra", description="MOGRA privacy proxy and experimental private IP links")
     ops = p.add_subparsers(dest="op", required=True)
     for op in ("start", "status", "stop"):
         sub = ops.add_parser(op)
@@ -98,8 +98,13 @@ def main(argv=None):
     pub.add_argument("--origin-port", type=int, required=True)
     pub.add_argument("--site-port", type=int, default=80)
     ops.add_parser("check-profile").add_argument("json", type=Path)
+    from . import iplink
+    iplink.arguments(ops)
     parsed = p.parse_args(args)
     try:
+        if parsed.op == "network":
+            iplink.run(parsed)
+            return 0
         if parsed.op == "check-profile":
             parse(bounded(parsed.json, LIMIT))
             print("Profile format valid")
@@ -136,7 +141,7 @@ def main(argv=None):
         return 0
     except KeyboardInterrupt:
         return 130
-    except (OSError, ValueError, TypeError, ImportError, EOFError) as exc:
+    except (OSError, ValueError, TypeError, ImportError, EOFError, ExceptionGroup) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 

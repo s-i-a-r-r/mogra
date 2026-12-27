@@ -8,6 +8,12 @@ MOGRA is an independent Linux SOCKS5 service. Installing MOGRA installs the publ
 | v3 `.onion` | Tor onion-service connection with hostname resolution through Tor. |
 | Native `.xsmog` | Three-hop inbound and outbound I2P tunnels are requested. MOGRA authenticates the site and encrypts both directions with XSIAR. |
 
+[Read the illustrated service handbook](docs/handbook.md) for a first connection, a complete site-publishing example, key lifetimes, operating limits and troubleshooting.
+
+### Development IP pilot
+
+The 0.3.0a1 working build adds an operator-run, three-relay IP link with XSIAR peer authentication and encrypted IP packets. [Setup, packet flow and deployment checks](docs/ip-pilot.md) · [Lokinet feature comparison](docs/network-comparison.md) · [Unix manual](man/mogra.1)
+
 ### Start browsing
 
 From the root of the MOGRA repository on Debian or Ubuntu with Python 3.11 or newer:
