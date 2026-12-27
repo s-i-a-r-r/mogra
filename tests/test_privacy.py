@@ -170,6 +170,7 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import Mock
         listener = Mock(wait_closed=AsyncMock())
         control = Mock()
+        browser = Mock()
         excess = Mock()
         busy = asyncio.Event()
 
@@ -188,7 +189,8 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
               patch.object(Path, "is_socket", return_value=True),
               patch.object(daemon, "relay", side_effect=hold) as relay,
               patch("asyncio.start_server", side_effect=bind),
-              patch("asyncio.start_unix_server", return_value=control),
+              patch("asyncio.start_unix_server", side_effect=[browser, control]),
+              patch.object(Path, "chmod") as chmod,
               patch("sys.stdout", new=io.StringIO())):
             await asyncio.wait_for(daemon.proxy_loop(
                 {"listen_port": 17650, "sites": {}}, Path(tmp), Path(tmp)/"control",
@@ -197,6 +199,8 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(relay.await_count, 32)
         listener.close.assert_called_once()
         control.close.assert_called_once()
+        browser.close.assert_called_once()
+        chmod.assert_called_once_with(0o600)
 
     async def test_concurrent_start(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(daemon, "room_path", return_value=Path(tmp)):

@@ -105,3 +105,22 @@ jobs:
           # The namespace contains only loopback and has no default route or external interface.
           for i in $(seq 1 7); do sudo ip -n mogra-test addr add "45.$i.23.1/32" dev lo; done
           sudo ip netns exec mogra-test sudo -u "$(id -un)" -H /tmp/mogra-auto/bin/python tests/i2p_network.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare native Firefox and bubblewrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          command -v firefox
+          readlink -f "$(command -v firefox)"
+      - name: Exercise Firefox in a disconnected test network
+        run: |
+          sudo ip netns add browser-lab
+          trap 'sudo ip netns delete browser-lab' EXIT
+          sudo ip -n browser-lab link set lo up
+          sudo ip netns exec browser-lab sudo -u "$(id -un)" -H env PYTHONPATH="$PWD" /usr/bin/python3 tests/browser_lab.py

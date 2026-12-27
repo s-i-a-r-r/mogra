@@ -1,0 +1,99 @@
+"""Disposable Linux integration test. Only a synthetic origin is served."""
+import asyncio
+from contextlib import suppress
+import os
+from pathlib import Path
+import shutil
+import socket
+import tempfile
+
+from mogra.browser import command
+
+PROBE = """
+import os, socket
+assert [s for _,s in socket.if_nameindex()] == ['lo']
+assert not os.path.exists('/etc/resolv.conf')
+assert not os.path.exists('/run/systemd/resolve')
+for addr in ('192.0.2.1', '2001:db8::1'):
+    for kind, port in ((socket.SOCK_DGRAM, 53), (socket.SOCK_DGRAM, 443),
+                       (socket.SOCK_STREAM, 53), (socket.SOCK_STREAM, 443)):
+        try:
+            with socket.socket(socket.AF_INET6 if ':' in addr else socket.AF_INET, kind) as s:
+                s.settimeout(1)
+                s.connect((addr, port))
+        except OSError as exc:
+            assert exc.errno in (97, 99, 101, 113), exc
+        else:
+            raise AssertionError("unexpected direct route")
+"""
+
+PAGE = b"""<!DOCTYPE html><title>Local fixture</title>
+<script>
+let ok = !('RTCPeerConnection' in window) &&
+  !document.createElement('canvas').getContext('webgl') &&
+  !document.cookie.includes('orchid') &&
+  new Date().getTimezoneOffset() === 0;
+document.cookie = "orchid=fixture;path=/";
+fetch(ok ? '/pass' : '/fail');
+</script>"""
+
+
+async def main():
+    firefox = shutil.which('firefox') or shutil.which('firefox-esr')
+    assert firefox and os.geteuid() != 0
+    assert {name for _, name in socket.if_nameindex()} == {"lo"}
+    result = asyncio.Queue()
+
+    async def proxy(reader, writer):
+        try:
+            async with asyncio.timeout(10):
+                v, n = await reader.readexactly(2)
+                if v != 5 or 0 not in await reader.readexactly(n):
+                    return
+                writer.write(b"\x05\x00")
+                if await reader.readexactly(4) != b"\x05\x01\x00\x03":
+                    return
+                host = await reader.readexactly((await reader.readexactly(1))[0])
+                port = int.from_bytes(await reader.readexactly(2), 'big')
+                if host != b"orchid.invalid" or port != 80:
+                    return
+                writer.write(b"\x05\x00\x00\x01" + bytes(6))
+                req = await reader.readuntil(b"\r\n\r\n")
+                path = req.split()[1]
+                if path in (b"/pass", b"/fail"):
+                    result.put_nowait(path == b"/pass")
+                body = PAGE if path == b"/" else b""
+                writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
+                             b"Connection: close\r\nContent-Length: " + str(len(body)).encode()
+                             + b"\r\n\r\n" + body)
+                await writer.drain()
+        except (EOFError, OSError, TimeoutError):
+            pass
+        finally:
+            writer.close()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        endpoint = Path(tmp)/'browser'
+        async with await asyncio.start_unix_server(proxy, endpoint):
+            cmd = command(endpoint, firefox, None)
+            if Path(firefox).resolve().is_relative_to('/opt'):
+                i = cmd.index('--')
+                cmd[i:i] = ['--ro-bind', '/opt', '/opt']
+            probe = cmd[:cmd.index('/session.py', cmd.index('--'))] + ['-c', PROBE]
+            proc = await asyncio.create_subprocess_exec(*probe)
+            assert await proc.wait() == 0
+            print('Loopback only. No external UDP or TCP route for IPv4 or IPv6.', flush=True)
+            for _ in range(2):
+                proc = await asyncio.create_subprocess_exec(
+                    *cmd, '-headless', 'http://orchid.invalid/')
+                try:
+                    assert await asyncio.wait_for(result.get(), 40), 'Browser exposure check failed'
+                finally:
+                    with suppress(ProcessLookupError):
+                        proc.terminate()
+                    await asyncio.wait_for(proc.wait(), 10)
+        print('Two Firefox launches delivered the hostname to SOCKS. Cookie, WebRTC, timezone and WebGL checks passed.')
+
+
+if __name__ == '__main__':
+    asyncio.run(main())
