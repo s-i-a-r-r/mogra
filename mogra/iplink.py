@@ -155,7 +155,9 @@ async def join(args, signer, peer, profile, directory):
     proc = await asyncio.create_subprocess_exec(
         executable, '-F', str(directory / 'ssh.conf'), '-T', '-J', 'entry,middle',
         '-W', f'127.0.0.1:{args.port}', 'exit', stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE)
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        env={"SSH_AUTH_SOCK": os.environ["SSH_AUTH_SOCK"], "PATH": os.defpath,
+             "SHELL": "/bin/sh", "LC_ALL": "C"})
     try:
         channel = await authenticate(proc.stdout, proc.stdin, signer, peer, True)
         async with asyncio.timeout(15):

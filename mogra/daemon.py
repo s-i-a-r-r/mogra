@@ -1,4 +1,4 @@
-"""One locally controlled worker and one SSH circuit per room."""
+"""One worker per room, using managed routers or a signed SSH profile."""
 
 import asyncio
 import contextlib

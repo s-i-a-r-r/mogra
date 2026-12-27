@@ -1,6 +1,6 @@
 # MOGRA private IP network pilot
 
-**Development build 0.3.0a1.** This build adds a foreground IP link between two enrolled Linux endpoints. Operators supply three SSH relays. The client authenticates each relay against the signed XSIAR route profile. The two endpoint processes also authenticate each other using separately enrolled XSIAR verification keys. They exchange signed, encrypted packets. No Lokinet, Tor or I2P process participates in this IP path.
+**Development build 0.3.0a2.** This build adds a foreground IP link between two enrolled Linux endpoints. Operators supply three SSH relays. The client authenticates each relay against the signed XSIAR route profile. The two endpoint processes also authenticate each other using separately enrolled XSIAR verification keys. They exchange signed, encrypted packets. No Lokinet, Tor or I2P process participates in this IP path.
 
 ## How a packet travels
 
@@ -68,7 +68,7 @@ A successful connection prints **IP link ready** after the exit attaches its TUN
 ## Verify on actual hosts
 
 1. On the client, run `ip route get 10.77.0.2` and verify it names mgpilot. Run `ping -c 3 10.77.0.2`. ICMP permissions and the exit firewall must allow this probe.
-2. For TCP, start `python3 -m http.server 8080 --bind 10.77.0.2 --directory /path/to/demo` on the exit with a directory containing an index.html. On the client run `curl --noproxy '*' http://10.77.0.2:8080/`. This request uses the OS route.
+2. For TCP, run `python -c 'from http.server import HTTPServer; from mogra.demo_origin import Page; HTTPServer(("10.77.0.2",8080),Page).serve_forever()'` only on the isolated test exit using its assigned TUN address. On the client run `curl --noproxy '*' http://10.77.0.2:8080/`. This request uses the OS route.
 3. For UDP, run the receiver below on the exit, followed by the sender on the client. Both should print the same payload.
 
 ```sh

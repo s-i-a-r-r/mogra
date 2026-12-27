@@ -38,7 +38,6 @@ jobs:
         env:
           CHUTNEY_TOR_SANDBOX: "0"
           CHUTNEY_START_TIME: "90"
-          MOGRA_TEST_PUBLIC_WEB: "1"
         run: |
           sudo systemctl mask tor.service tor@default.service
           sudo apt-get update -qq
@@ -49,7 +48,7 @@ jobs:
           network=networks/hs-v3
           cleanup() {
             if [ "$1" -ne 0 ]; then
-              tail -n 30 net/nodes/000a/notice.log net/nodes/003r/notice.log net/nodes/*c/notice.log net/nodes/*h/notice.log || true
+              echo "Private Tor fixture failed"
             fi
             ./chutney stop "$network"
           }
@@ -86,12 +85,17 @@ jobs:
           /tmp/mogra-auto/bin/pip install .
       - name: Start and stop with no supplied keys or profile
         run: |
-          export PATH="/tmp/mogra-auto/bin:$PATH"
-          mogra start
-          mogra status
-          mogra stop
-          mogra start
-          mogra stop
+          sudo ip netns add mogra-start
+          trap 'sudo ip netns delete mogra-start' EXIT
+          sudo ip -n mogra-start link set lo up
+          sudo ip netns exec mogra-start sudo -u "$(id -un)" -H bash -euc '
+            export PATH="/tmp/mogra-auto/bin:$PATH"
+            mogra start
+            mogra status
+            mogra stop
+            mogra start
+            mogra stop
+          '
       - name: Fetch a native site across an isolated I2P network
         run: |
           sudo ip netns add mogra-test

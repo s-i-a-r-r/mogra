@@ -1,17 +1,21 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.3.0a1"
+version = "0.3.0a2"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
-description = "Automatic privacy proxy with native XSIAR-encrypted .xsmog sites"
+description = "Linux SOCKS5 proxy for HTTPS and onion sites over Tor and XSIAR-authenticated .xsmog sites over I2P"
 readme = "PYPI.md"
 license = "Apache-2.0"
 
+classifiers = ["Development Status :: 3 - Alpha", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3"]
+
 [project.urls]
+Documentation = "https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md"
+Changelog = "https://github.com/s-i-a-r-r/mogra/blob/main/CHANGELOG.md"
 Repository = "https://github.com/s-i-a-r-r/mogra"
 Issues = "https://github.com/s-i-a-r-r/mogra/issues"
 

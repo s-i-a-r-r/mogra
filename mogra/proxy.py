@@ -1,4 +1,4 @@
-"""SOCKS5 CONNECT adapter. All outbound streams use a private SSH forwarding socket."""
+"""SOCKS5 CONNECT adapter for managed Tor and I2P or SSH profiles."""
 
 import asyncio
 import contextlib

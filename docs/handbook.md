@@ -1,22 +1,14 @@
 # MOGRA service handbook
 
-Linux service 0.2.0 · XSIAR 0.8.1 · Implementation baseline `bb556c6`
+Linux development snapshot 0.3.0a2 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
 
 [How routing works](#how-routing-works) · [Install and connect](#install-and-connect) · [Browse three kinds of site](#browse-three-kinds-of-site) · [Publish a native site](#publish-a-native-site) · [Keys and connections](#keys-and-connections) · [Rooms and stored identities](#rooms-and-stored-identities) · [Privacy boundaries](#privacy-boundaries) · [Troubleshoot a connection](#troubleshoot-a-connection) · [Commands and SSH profiles](#commands-and-ssh-profiles) · [Tests and source map](#tests-and-source-map)
 
 ## How routing works
 
-MOGRA is a Linux service you run on your own computer. Point a compatible browser or app at its local SOCKS5 proxy. The address you enter tells MOGRA which network to use. The XSIAR library is installed as a dependency and runs inside MOGRA.
+![Tor for HTTPS and onion, I2P and XSIAR for native sites](assets/routes.svg)
 
-```mermaid
-flowchart TD
-    A["Browser or app"] --> B["Local MOGRA proxy"]
-    B -->|Public HTTPS| C["Tor exit"]
-    B -->|.onion| D["Tor onion service"]
-    B -->|.xsmog| E["I2P tunnels"]
-    C --> F["Public website"]
-    E --> G["XSIAR-verified publisher"]
-```
+MOGRA is a Linux service you run on your own computer. Point a compatible browser or app at its local SOCKS5 proxy. The address you enter tells MOGRA which network to use. The XSIAR library is installed as a dependency and runs inside MOGRA.
 
 ### Three examples
 
@@ -38,17 +30,18 @@ Use a Linux machine with Python 3.11 or newer. These commands assume Debian or U
 sudo apt-get update
 sudo apt-get install git curl tor i2pd python3-venv
 python3 --version
-git clone https://github.com/s-i-a-r-r/mogra.git
-cd mogra
+# Start in the extracted source root containing pyproject.toml
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 python -m pip show mogra-service xsiar
 ```
 
-The baseline lists mogra-service 0.2.0 and xsiar 0.8.1. For an exact reproduction, check out `bb556c6` in the fresh clone before installing. Each new terminal that uses the CLI needs the virtual environment activated.
+Install from the supplied copy to include the local changes. These installation steps can access package repositories. The worker uses the interpreter's installed packages and drops PYTHONPATH. Each new terminal that uses the CLI needs the virtual environment activated.
 
 ### 2. Start a room and make a request
+
+![App configuration including SOCKS5 and proxy DNS](assets/settings.svg)
 
 ```sh
 mogra service start
@@ -107,10 +100,11 @@ This example serves a page containing **Hello from MOGRA**. Use two terminals on
 ### Terminal A · start a loopback origin
 
 ```sh
-demo_dir=$(mktemp -d)
-printf '%s\n' 'Hello from MOGRA' > "$demo_dir/index.html"
-python3 -m http.server 8080 --bind 127.0.0.1 --directory "$demo_dir"
+. .venv/bin/activate
+python -m mogra.demo_origin
 ```
+
+The demo returns one fixed page on loopback. It omits access logs and software banners and serves no files. Run it only for this example. Your own application can still reveal hostnames, cookies, paths and versions. Review its logs, redirects and error pages before publishing.
 
 ### Terminal B · verify the origin and publish
 
@@ -135,6 +129,8 @@ curl --noproxy '' --proxy socks5h://127.0.0.1:17650 "http://$site/"
 Expected response: **Hello from MOGRA**. On the publisher, Ctrl-C stops the publisher or the demo origin in its respective terminal. Run `mogra stop` to stop the room. To publish the same address later, use the same room, site name and identity file. For HTTPS, serve TLS at the origin, set `--site-port 443` and use a certificate the visitor trusts for the full hostname.
 
 ## Keys and connections
+
+![Publisher identity and six fresh pairs per connection](assets/keys.svg)
 
 For each successful native connection, MOGRA creates **four fresh XSIAR recipient key pairs and two fresh signing key pairs**. This counts the pairs created when the visitor and publisher each build a channel. A browser can open several connections while loading one page.
 
@@ -188,6 +184,8 @@ Use a distinct port for each running room. Room names and local site names use o
 Stop the publisher before copying its identity into your encrypted backup. Treat that file like the private key to the site. To restore, stop the publisher, place the saved file under the same room and site name, use a user-owned private directory (0700) and an owner-only file (0600), then republish. Compare the printed address with the one you shared. Losing the identity requires distributing a new address. If the file was exposed, use a new identity and communicate its address through a trusted channel.
 
 ## Privacy boundaries
+
+![Visible and uncovered traffic](assets/coverage.svg)
 
 Decide what needs protection before using MOGRA. Keeping a site's location private, encrypting its content in transit and keeping a person's identity private are different goals.
 
@@ -270,6 +268,8 @@ python -m unittest discover -v -s tests -p test_native.py
 ```
 
 To run the broader suite, use `python -m unittest discover -v -s tests`. The relay integration requires Linux, OpenSSH client and server, an SSH agent and curl. The workflow prepares those prerequisites and runs the additional Tor and I2P network fixtures.
+
+The following historical checks refer to the earlier 0.2.0 baseline. For this snapshot see the [offline results](privacy-audit.md).
 
 | Evidence | What was checked |
 | --- | --- |
