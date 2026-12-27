@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="320" viewBox="0 0 1120 320" role="img" aria-labelledby="title desc">
+<title id="title">MOGRA — private networking for Linux</title>
+<desc id="desc">An ivory jasmine flower rests at the centre of three network rings. MOGRA supports Tor browsing, XSIAR-authenticated private sites and operator-run IP links.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#102d32"/><stop offset="1" stop-color="#164d4a"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#75bca4" stop-opacity=".37"/><stop offset="1" stop-color="#75bca4" stop-opacity="0"/></radialGradient>
+ <linearGradient id="petal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".62" stop-color="#d9e9d0"/><stop offset="1" stop-color="#85b5a1"/></linearGradient>
+ <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#98d0be" opacity=".25"/></pattern>
+ <path id="leaf" d="M0 5 C-20 -2 -34 -24 -24 -53 Q-16 -76 1 -84 C15 -68 25 -49 22 -31 C19 -12 10 1 0 5Z"/>
+ <clipPath id="crop"><rect width="1120" height="320" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#crop)">
+ <rect width="1120" height="320" fill="url(#bg)"/><rect x="652" width="468" height="320" fill="url(#dots)"/>
+ <circle cx="888" cy="158" r="174" fill="url(#aura)"/>
+ <g fill="none" stroke="#91cbbb"><circle cx="888" cy="158" r="106" opacity=".62"/><circle cx="888" cy="158" r="133" opacity=".43" stroke-dasharray="4 8"/><circle cx="888" cy="158" r="158" opacity=".26"/></g>
+ <g stroke="#badfcd" fill="#194743" stroke-width="2"><circle cx="782" cy="158" r="5"/><circle cx="888" cy="25" r="5"/><circle cx="1046" cy="158" r="5"/><circle cx="888" cy="264" r="5"/></g>
+ <g transform="translate(888 158)" fill="url(#petal)" stroke="#487e69" stroke-width="1.4">
+ <use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="rotate(120)"/><use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(240)"/><use href="#leaf" transform="rotate(300)"/>
+ <g transform="rotate(30) scale(.48)"><use href="#leaf"/><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="rotate(120)"/><use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(240)"/><use href="#leaf" transform="rotate(300)"/></g>
+ <circle r="9" fill="#f7c874" stroke="#fff2ba" stroke-width="2"/>
+ </g>
+ <g font-family="DejaVu Sans,Arial,sans-serif"><text x="56" y="69" fill="#b6e1cf" font-size="19" letter-spacing="3">PRIVATE NETWORKING FOR LINUX</text>
+ <text x="49" y="181" font-size="105" font-weight="700" letter-spacing="-4" fill="#fcf6e8">MOGRA</text>
+ <rect x="58" y="217" width="43" height="4" rx="2" fill="#efbc74"/>
+ <text x="56" y="266" fill="#e1f1e5" font-size="24">Tor browsing, .xsmog sites and private IP links</text></g>
+</g></svg>
