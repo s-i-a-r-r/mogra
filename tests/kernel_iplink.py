@@ -14,7 +14,10 @@ PYTHON = sys.executable
 
 
 def run(*args, **kwargs):
-    return subprocess.run(args, check=True, text=True, capture_output=True, timeout=25, **kwargs).stdout
+    result = subprocess.run(args, text=True, capture_output=True, timeout=25, **kwargs)
+    if result.returncode:
+        raise RuntimeError(f"{args[0]} failed ({result.returncode}): {result.stderr[-900:]}")
+    return result.stdout
 
 
 def wait_until(predicate, name):
@@ -83,8 +86,12 @@ def main():
             ip(ns, 'address', 'add', addr + '/24', 'dev', 'underlay')
             ip(ns, 'link', 'set', 'underlay', 'up')
             ip(ns, 'tuntap', 'add', 'dev', 'mgtest', 'mode', 'tun')
-            ip(ns, 'address', 'add', tun_ip, 'peer', peer + hostlen, 'dev', 'mgtest', *(['nodad'] if ipv6 else []))
             ip(ns, 'link', 'set', 'mgtest', 'mtu', '1280', 'up')
+            if ipv6:
+                ip(ns, '-6', 'addr', 'add', tun_ip + hostlen, 'dev', 'mgtest', 'nodad')
+                ip(ns, '-6', 'route', 'replace', peer + hostlen, 'dev', 'mgtest', 'src', tun_ip)
+            else:
+                ip(ns, 'addr', 'add', tun_ip, 'peer', peer + hostlen, 'dev', 'mgtest')
         ip(client,'route','add',service_net,'dev','mgtest')
         for alias in ('192.0.2.3/32','192.0.2.4/32'):
             ip(gateway, 'addr', 'add', alias, 'dev', 'underlay')
