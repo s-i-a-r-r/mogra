@@ -1,4 +1,4 @@
-include SSH-PROFILES.md
-recursive-include docs *.md
+include README.md SSH-PROFILES.md
+recursive-include docs *.md *.svg
 recursive-include man *.1
 recursive-include tests *.py

@@ -30,7 +30,12 @@ def main():
         raise SystemExit('Run on a disposable Linux CI host with namespace and TUN support')
     os.umask(0o077)
     token = secrets.token_hex(4)
-    client, gateway = 'mgc-' + token, 'mge-' + token
+    client, gateway, service = 'mgc-' + token, 'mge-' + token, 'mgs-' + token
+    ipv6 = '--ipv6' in sys.argv[1:]
+    visitor_ip, exit_ip = ('fd77::1','fd77::2') if ipv6 else ('10.77.0.1','10.77.0.2')
+    exit_lan, service_ip = ('fd78::1','fd78::2') if ipv6 else ('198.51.100.1','198.51.100.2')
+    service_net = 'fd78::/64' if ipv6 else '198.51.100.0/24'
+    hostlen, netlen = ('/128','/64') if ipv6 else ('/32','/24')
     with tempfile.TemporaryDirectory(prefix='mogra-kernel-') as tmp, ExitStack() as stack:
         folder = Path(tmp)
         folder.chmod(0o711)  # sshd reads the authorized public key as the test login
@@ -61,18 +66,26 @@ def main():
                     raise RuntimeError(log.read_text(errors='replace')[-1500:])
                 return marker in log.read_text(errors='replace')
             wait_until(available, marker)
-        for ns in (client, gateway):
+        for ns in (client, gateway, service):
             run('ip', 'netns', 'add', ns)
             stack.callback(run, 'ip', 'netns', 'delete', ns)
             ip(ns, 'link', 'set', 'lo', 'up')
         ip(client, 'link', 'add', 'underlay', 'type', 'veth', 'peer', 'name', 'underlay', 'netns', gateway)
-        for ns, addr, tun_ip, peer in ((client,'192.0.2.1','10.77.0.1','10.77.0.2'),
-                                        (gateway,'192.0.2.2','10.77.0.2','10.77.0.1')):
+        ip(gateway, 'link', 'add', 'services', 'type', 'veth', 'peer', 'name', 'services', 'netns', service)
+        for ns, address in ((gateway,exit_lan),(service,service_ip)):
+            ip(ns,'link','set','services','up')
+            ip(ns,'address','add',address+netlen,'dev','services',*(['nodad'] if ipv6 else []))
+        knob = 'net.ipv6.conf.all.forwarding=1' if ipv6 else 'net.ipv4.ip_forward=1'
+        run(*net(gateway),'sysctl','-qw',knob)
+        ip(service,'route','add',visitor_ip+hostlen,'via',exit_lan,'dev','services')
+        for ns, addr, tun_ip, peer in ((client,'192.0.2.1',visitor_ip,exit_ip),
+                                        (gateway,'192.0.2.2',exit_ip,visitor_ip)):
             ip(ns, 'address', 'add', addr + '/24', 'dev', 'underlay')
             ip(ns, 'link', 'set', 'underlay', 'up')
             ip(ns, 'tuntap', 'add', 'dev', 'mgtest', 'mode', 'tun')
-            ip(ns, 'address', 'add', tun_ip, 'peer', peer + '/32', 'dev', 'mgtest')
+            ip(ns, 'address', 'add', tun_ip, 'peer', peer + hostlen, 'dev', 'mgtest', *(['nodad'] if ipv6 else []))
             ip(ns, 'link', 'set', 'mgtest', 'mtu', '1280', 'up')
+        ip(client,'route','add',service_net,'dev','mgtest')
         for alias in ('192.0.2.3/32','192.0.2.4/32'):
             ip(gateway, 'addr', 'add', alias, 'dev', 'underlay')
         agent = str(folder / 'agent')
@@ -125,9 +138,11 @@ MaxSessions 0
             return [*net(ns),PYTHON,'-m','mogra','network',role,'--interface','mgtest',
                     '--local-ip',local,'--peer-ip',peer,'--identity',name+'.xsign',
                     '--peer-key',other+'.xverify','--identity-passphrase-file',str(phrase)]
-        ready(launch('gateway',*cli(gateway,'serve','10.77.0.2','10.77.0.1','publisher','visitor')),
+        ready(launch('gateway',*cli(gateway,'serve',exit_ip,visitor_ip,'publisher','visitor'),
+                     '--local-route',service_net),
               'IP peer listening')
-        visitor=launch('visitor',*cli(client,'join','10.77.0.1','10.77.0.2','visitor','publisher'),
+        visitor=launch('visitor',*cli(client,'join',visitor_ip,exit_ip,'visitor','publisher'),
+                       '--peer-route',service_net,
                        'route.xs3','--trust','owner','--key','alice','--key','bob','--room',room,*pw)
         try:
             ready(visitor,'IP link ready')
@@ -135,26 +150,29 @@ MaxSessions 0
             for path in folder.glob('sshd*.log'):
                 print(path.read_text(errors='replace')[-1200:], file=sys.stderr)
             raise
-        run(*net(client),'ping','-c','2','-W','2','10.77.0.2')
+        run(*net(client),'ping','-c','2','-W','2',exit_ip)
+        run(*net(client),'ping','-c','2','-W','2',service_ip)
         web=folder/'public'
         web.mkdir()
         (web/'index.html').write_text('mogra kernel path')
-        ready(launch('http',*net(gateway),PYTHON,'-u','-m','http.server','8988','--bind','10.77.0.2',
+        ready(launch('http',*net(service),PYTHON,'-u','-m','http.server','8988','--bind',service_ip,
                      '--directory',web),'Serving HTTP')
-        body=run(*net(client),'curl','--noproxy','*','--max-time','5','-fsS','http://10.77.0.2:8988/')
+        url_host = f'[{service_ip}]' if ipv6 else service_ip
+        body=run(*net(client),'curl','--noproxy','*','--max-time','5','-fsS',f'http://{url_host}:8988/')
         assert body=='mogra kernel path'
-        ready(launch('udp',*net(gateway),PYTHON,'-uc',
-                     'import socket; s=socket.socket(type=socket.SOCK_DGRAM); s.bind(("10.77.0.2",8989)); '
+        family = 'socket.AF_INET6' if ipv6 else 'socket.AF_INET'
+        ready(launch('udp',*net(service),PYTHON,'-uc',
+                     f'import socket; s=socket.socket({family},socket.SOCK_DGRAM); s.bind(({service_ip!r},8989)); '
                      'print("Listening"); data,src=s.recvfrom(512); s.sendto(data,src)'), 'Listening')
         run(*net(client),PYTHON,'-c',
-            'import socket; s=socket.socket(type=socket.SOCK_DGRAM); s.settimeout(5); '
-            's.sendto(b"kernel-udp",("10.77.0.2",8989)); assert s.recvfrom(512)[0]==b"kernel-udp"')
+            f'import socket; s=socket.socket({family},socket.SOCK_DGRAM); s.settimeout(5); '
+            f's.sendto(b"kernel-udp",({service_ip!r},8989)); assert s.recvfrom(512)[0]==b"kernel-udp"')
         visitor[0].terminate()
         visitor[0].wait(8)
-        check=subprocess.run([*net(client),'ping','-c','1','-W','1','10.77.0.2'],capture_output=True)
+        check=subprocess.run([*net(client),'ping','-c','1','-W','1',service_ip],capture_output=True)
         assert check.returncode != 0
-        assert not ip(client,'route','show','default').strip()
-        print('Passed kernel ICMP, TCP HTTP and UDP across three SSH relays and XSIAR; disconnect verified.')
+        assert not ip(client,'-6' if ipv6 else '-4','route','show','default').strip()
+        print(f'IPv{6 if ipv6 else 4} kernel ICMP, HTTP and UDP to a separate subnet via three relays and XSIAR passed; disconnect verified.')
 
 
 if __name__ == '__main__':
