@@ -19,6 +19,8 @@ jobs:
           sudo install -d -m 0755 /run/sshd
       - name: Exercise XSIAR and three disposable loopback relays
         run: /tmp/mogra-venv/bin/python -m unittest discover -v -s tests
+      - name: Verify IP traffic over real Linux TUN devices and three relays
+        run: sudo /tmp/mogra-venv/bin/python tests/kernel_iplink.py
       - name: Obtain the pinned Tor integration test harness
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
