@@ -53,6 +53,8 @@ The MOGRA daemon and its Tor and I2P processes remain outside the browser networ
 
 ## Verification and limits
 
+[Launcher test results](testing.md#browser) · [Headless Firefox results and runner warnings](testing.md#integration-checks)
+
 The Linux lab uses an outer disconnected namespace, an inner loopback namespace and a synthetic SOCKS peer. It checks IPv4 and IPv6 routes for UDP and TCP ports 53 and 443. A fake page tests WebRTC, WebGL, timezone and a cookie across two headless Firefox launches. The fixture provisions namespaces with administrator privileges on restricted runners and checks that its browser helper runs under a non-root identity. This differs from the normal desktop launcher. A real Wayland window and packet-level observations need separate validation.
 
 The profile can itself be recognizable. Screen characteristics, fonts, browser version, behavior, TLS, logins, timing and packet size can still link sessions. The Wayland compositor, local account and installed software are trusted. This mode does not change other apps, the host firewall, the IP pilot or other users' access to host loopback services. It does not defend against a compromised browser or host.

@@ -275,14 +275,14 @@ python -m unittest discover -v -s tests -p test_native.py
 
 To run the broader suite, use `python -m unittest discover -v -s tests`. The relay integration requires Linux, OpenSSH client and server, an SSH agent and curl. The workflow prepares those prerequisites and runs the additional Tor and I2P network fixtures.
 
-The following historical checks refer to the earlier 0.2.0 baseline. For this snapshot see the [offline results](privacy-audit.md).
+### Release evidence
 
-| Evidence | What was checked |
+| Question | Open |
 | --- | --- |
-| Local native channel | Encrypted data round-trip, rejection of an incorrect site signing identity and failure without a direct route fallback in the tested cases. |
-| Tor integration | A public HTTPS response and an onion-service response through the automatic proxy using a private Tor test network. |
-| I2P integration | A 36 kB response matched the expected bytes across separate real I2P routers in an isolated network. |
-| Lifecycle | Starting, checking, stopping and restarting an automatic room without supplying keys or a route profile. |
+| Which checks passed in the release? | [29 individual results](testing.md#individual-tests) |
+| Which checks used real routers or TUN devices? | [Integration checks](testing.md#integration-checks) |
+| Did the wheel pass its checks? | [Package checks](testing.md#package-checks) |
+| What still needs verification? | [Coverage gaps](testing.md#unverified-areas) |
 
 ### Where the behavior lives
 

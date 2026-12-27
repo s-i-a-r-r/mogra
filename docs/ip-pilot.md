@@ -114,7 +114,7 @@ The client authenticates to its relays with persistent SSH accounts. The exit se
 
 ## Verification status
 
-Local tests exchanged IPv4 and IPv6 packet fixtures in both directions using real XSIAR operations, a TCP connection, and datagram sockets in place of TUN devices. Protocol fields exercised TCP, UDP and ICMP/ICMPv6. Checks cover a mismatched peer signing identity, packet-size and address validation, and opted-in subnet routing. A separate [Linux CI test](https://github.com/s-i-a-r-r/mogra/actions/runs/52116034019) used real TUN devices and three SSH relay processes in isolated namespaces. Both IPv4 and IPv6 carried ICMP, an HTTP fetch and a UDP echo to a different subnet behind the selected exit. Disconnecting made that subnet unreachable in the test. Internet NAT, public relays and performance on independently operated hosts remain unverified.
+Local tests exchanged IPv4 and IPv6 packet fixtures in both directions using real XSIAR operations, a TCP connection, and datagram sockets in place of TUN devices. Protocol fields exercised TCP, UDP and ICMP/ICMPv6. Checks cover a mismatched peer signing identity, packet-size and address validation, and opted-in subnet routing. A separate [Linux CI test](testing.md#integration-checks) used real TUN devices and three SSH relay processes in isolated namespaces. Both IPv4 and IPv6 carried ICMP, an HTTP fetch and a UDP echo to a different subnet behind the selected exit. Disconnecting made that subnet unreachable in the test. Internet NAT, public relays and performance on independently operated hosts remain unverified.
 
 ```sh
 python -m unittest discover -s tests -p test_iplink.py -v
