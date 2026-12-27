@@ -1,5 +1,7 @@
 # MOGRA
 
+![MOGRA routes for HTTPS, onion, xsmog and the private IP pilot](docs/assets/routes.svg)
+
 MOGRA is an independent Linux SOCKS5 service. Installing MOGRA installs the published XSIAR Python library as its cryptographic dependency. Run `mogra start` to launch private Tor and i2pd processes, generate local routing identities and open the local proxy. The engines discover peers using their networks' directories and build encrypted routes automatically. The first connection can take several minutes while peers and tunnels become available.
 
 | Address | Automatic route |
@@ -7,6 +9,12 @@ MOGRA is an independent Linux SOCKS5 service. Installing MOGRA installs the publ
 | HTTPS website on port 443 | Tor circuit to a public exit. The browser verifies the website's TLS certificate. |
 | v3 `.onion` | Tor onion-service connection with hostname resolution through Tor. |
 | Native `.xsmog` | Three-hop inbound and outbound I2P tunnels are requested. MOGRA authenticates the site and encrypts both directions with XSIAR. |
+
+[Read the illustrated service handbook](docs/handbook.md) for a first connection, a complete site-publishing example, key lifetimes, operating limits and troubleshooting.
+
+### Development IP pilot
+
+The 0.3.0a1 working build adds an operator-run, three-relay IP link with XSIAR peer authentication and encrypted IP packets. [Try the private network on one Linux machine](docs/ip-pilot.md#private-trial-on-one-linux-machine) · [Packet flow and deployment checks](docs/ip-pilot.md) · [Lokinet feature comparison](docs/network-comparison.md) · [Unix manual](man/mogra.1)
 
 ### Start browsing
 

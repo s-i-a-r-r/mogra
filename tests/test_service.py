@@ -1,5 +1,6 @@
 """Real SSH relays and XSIAR credentials, with a protocol fixture at the Tor boundary."""
 
+import asyncio
 import base64
 import contextlib
 import getpass
@@ -129,6 +130,7 @@ class LocalCircuit(unittest.TestCase):
             if live_hs:
                 onion(live_hs)
                 server(Origin, 4747)  # Chutney's v3 service maps 5858 to this origin.
+            ip_port = free_port()
             nodes = []
             daemons = []
             for i, ip in enumerate(ips):
@@ -140,7 +142,7 @@ class LocalCircuit(unittest.TestCase):
                 login, pub = key("client")
                 ok("ssh-add", str(login))
                 permitted = (f"{ips[i+1]}:{ports[i+1]}" if i < 2 else
-                             f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]}')
+                             f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]} 127.0.0.1:{ip_port}')
                 if i == 2 and live_hs:
                     permitted += f" 127.0.0.1:{live_tor_port}"
                 if i == 2 and os.environ.get("MOGRA_TEST_PUBLIC_WEB") == "1":
@@ -210,6 +212,9 @@ MaxSessions 0
                 raise exc
             self.assertIn(str(listen), ok(*mogra("status")))
             self.assertNotEqual(call(*start).returncode, 0)
+            from iplink_relays import exercise
+            asyncio.run(exercise(profile, d / "ip-route", ip_port))
+
             def get(url):
                 return call("curl", "--noproxy", "", "--proxy", f"socks5h://127.0.0.1:{listen}",
                             "--max-time", "6", "--silent", "--show-error", url)
