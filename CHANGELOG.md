@@ -4,6 +4,7 @@
 
 - Added [mogra browser](docs/browser.md) for isolated Firefox sessions on compatible Linux Wayland desktops.
 - Added a per-room, owner-only browser socket for automatic rooms. Restart existing rooms after upgrading.
+- Made the Debian and Ubuntu Firefox launcher’s `which` dependency available inside the session without mounting the full host configuration directory.
 - Added browser preference tests and a disconnected Firefox integration fixture.
 
 ## 0.3.0a2 · Alpha

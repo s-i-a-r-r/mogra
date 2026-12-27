@@ -38,7 +38,8 @@ def command(endpoint, firefox, screen):
         "--ro-bind", str(Path(__file__).with_name("_isolated.py").absolute()), "/session.py",
     ]
     for dest in ("/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/fonts",
-                 "/etc/ssl/certs"):
+                 # Debian's /usr/bin/which points here. Firefox wrappers use it.
+                 "/etc/alternatives/which", "/etc/ssl/certs"):
         if Path(dest).is_symlink():
             cmd.extend(["--symlink", os.readlink(dest), dest])
         elif Path(dest).exists():

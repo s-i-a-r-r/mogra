@@ -41,6 +41,12 @@ class Browser(unittest.TestCase):
             self.assertNotIn(item, [cmd[i+1] for i, v in enumerate(cmd) if v in ("--bind", "--ro-bind")])
         self.assertNotIn("DISPLAY", cmd)
 
+    def test_debian_launcher_dependency(self):
+        cmd = browser.command(Path("/fixture/browser"), "/usr/bin/firefox", None)
+        if Path("/etc/alternatives/which").is_symlink():
+            self.assertIn("/etc/alternatives/which", cmd)
+        self.assertNotIn("/etc/alternatives", cmd)
+
     def test_bad_display(self):
         with patch.dict(os.environ, {"WAYLAND_DISPLAY": "../bus", "XDG_RUNTIME_DIR": "/tmp"}):
             with self.assertRaises(ValueError):

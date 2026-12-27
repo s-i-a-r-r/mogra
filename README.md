@@ -2,7 +2,13 @@
 
 **Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](docs/ip-pilot.md) · [Privacy review](docs/privacy-audit.md)
 
-Point a SOCKS5 app at MOGRA. The address selects the network.
+Start one local proxy. MOGRA chooses Tor or I2P from the address you open.
+
+| I want to… | Use | What to expect |
+| --- | --- | --- |
+| Browse in a fresh Firefox session | [Isolated Firefox](#isolated-firefox) | Temporary profile on a compatible Wayland desktop |
+| Use an existing app | [SOCKS5 settings](#other-apps) | Configure each app and its DNS separately |
+| Host a page | [Publish a site](#publish-a-site) | A persistent `.xsmog` address |
 
 ![Public HTTPS uses a Tor exit. Onion services use Tor rendezvous. Native .xsmog sites use I2P and XSIAR. The separate Linux IP pilot uses three SSH relays.](docs/assets/routes.svg)
 
@@ -17,14 +23,14 @@ python3 -m venv .venv
 python -m pip install .
 ```
 
-**2 · Start** as your normal user.
+**2 · Start** as your normal user. Upgrading an active room? Close its browser, run `mogra stop`, then restart the room to create its new socket.
 
 ```sh
 mogra service start
 mogra status
 ```
 
-**3 · Choose your browser mode**
+**3 · Choose how to connect**
 
 ### Isolated Firefox
 
@@ -54,7 +60,7 @@ Configure each app separately. These settings alone leave direct network access 
 | Stop that room | `mogra stop --room work` |
 | Stop the default room | `mogra stop` |
 
-**Running** means the listener is ready. A successful fetch confirms that destination. Allow time for the first circuit or tunnel to form.
+**Running** means the local listener is ready. A successful fetch confirms that destination. Allow time for the first circuit or tunnel to form.
 
 ## Publish a site
 

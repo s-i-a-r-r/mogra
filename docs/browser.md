@@ -21,6 +21,13 @@ Run MOGRA as your ordinary desktop user. The launcher opens a blank window. Clos
 | Open that room in a fresh profile | `mogra browser --room study` |
 | Stop the second room | `mogra stop --room study` |
 
+## Check the session
+
+1. Run `mogra status` to confirm the local listener is running.
+2. Run `mogra browser`. A new blank window should appear. The command stays in the foreground.
+3. To check a route, open a site you control. Use the [two-terminal publishing example](../README.md#publish-a-site) for a native test page.
+4. Close the window to end that session. Starting a new browser discards the previous profile but keeps the room’s router state.
+
 ## What changes
 
 | Boundary | Ordinary SOCKS app | Isolated Firefox |
@@ -40,7 +47,7 @@ The MOGRA daemon and its Tor and I2P processes remain outside the browser networ
 | --- | --- |
 | No room socket | Start an automatic room using this version. SSH profile rooms do not offer this gateway. |
 | Wayland unavailable | Use a local Wayland session with an owner-only runtime directory and a standard wayland-N socket. X11 and remote desktop forwarding are unsupported. |
-| Browser exits immediately | Check for native Firefox under /usr/bin and permitted user namespaces. Snap and Flatpak launchers are unsupported. Keep host access policies intact. |
+| Browser exits immediately | Check `command -v which`, native Firefox under `/usr/bin` and permitted user namespaces. Snap and Flatpak launchers are unsupported. Keep host access policies intact. |
 | No page loads after restarting MOGRA | Close the old window and rerun the command for that room. |
 | Video meetings, maps, sign-in or 3D pages fail | WebRTC, location, WebGL and cross-site storage restrictions can break these features. |
 

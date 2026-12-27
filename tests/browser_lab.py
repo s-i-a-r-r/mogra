@@ -10,7 +10,8 @@ import tempfile
 from mogra.browser import command
 
 PROBE = """
-import os, socket
+import os, socket, shutil
+assert shutil.which('which'), "Firefox wrapper dependency unavailable"
 assert os.geteuid() != 0
 assert [s for _,s in socket.if_nameindex()] == ['lo']
 assert not os.path.exists('/etc/resolv.conf')
@@ -99,12 +100,22 @@ async def main():
             for _ in range(2):
                 proc = await asyncio.create_subprocess_exec(
                     *cmd, '-headless', 'http://orchid.test/')
+                response = asyncio.create_task(result.get())
+                exited = asyncio.create_task(proc.wait())
                 try:
-                    assert await asyncio.wait_for(result.get(), 40), 'Browser exposure check failed'
+                    done, _ = await asyncio.wait((response, exited), timeout=40,
+                                                 return_when=asyncio.FIRST_COMPLETED)
+                    if response not in done:
+                        if exited in done:
+                            raise RuntimeError(f"Firefox exited before page check (exit {exited.result()})")
+                        raise TimeoutError("Firefox page did not report a result")
+                    assert response.result(), 'Browser exposure check failed'
                 finally:
+                    response.cancel()
+                    await asyncio.gather(response, return_exceptions=True)
                     with suppress(ProcessLookupError):
                         proc.terminate()
-                    await asyncio.wait_for(proc.wait(), 10)
+                    await asyncio.wait_for(exited, 10)
         print('Two Firefox launches delivered the hostname to SOCKS. Cookie, WebRTC, timezone and WebGL checks passed.')
 
 
