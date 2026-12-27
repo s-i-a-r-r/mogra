@@ -1,0 +1,144 @@
+# MOGRA test results
+
+**[0.3.0a3](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0a3) · Linux · 29 distinct tests · 3 successful suite runs**
+
+[Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas) · [Latest Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+
+| Run | Result | Evidence |
+| --- | ---: | --- |
+| Loopback and three disposable SSH relays | ✅ 29/29 | [Relay job][relay] · 7.212 s |
+| Same suite with a private Tor network | ✅ 29/29 | [Tor job][relay] · 45.788 s |
+| Installed wheel in a fresh environment | ✅ 29/29 | [Package job][build] · 6.380 s |
+
+Each run executed the same 29 methods. Durations cover unittest execution only. Separate scripts and subtests are listed below without adding them to the count. A pass means the stated behavior was observed under the listed conditions.
+
+This page records the tagged release. For later commits open **Actions → MOGRA service → a run → Summary**. The new tables show per-test results and integration outcomes. A skipped CI test or an empty suite fails the suite step.
+
+## Individual tests
+
+[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service)
+
+### Browser
+
+[Source · test_browser.py](../tests/test_browser.py) · These six tests check launcher behavior and profile settings. See the [Firefox lab](#integration-checks) for runtime observations.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 01 | `test_bad_display` | Reject an invalid Wayland display path. | ✅ Pass |
+| 02 | `test_debian_launcher_dependency` | Expose the Debian `which` link when present, without mounting the whole alternatives directory. | ✅ Pass |
+| 03 | `test_external_interface_refused` | Refuse a simulated namespace with an interface beyond loopback. | ✅ Pass |
+| 04 | `test_missing_room_does_not_launch` | Start no browser when the room socket is missing. | ✅ Pass |
+| 05 | `test_mounts` | Request a separate network and clean environment. Omit host home, resolver configuration and X11 mounts. | ✅ Pass |
+| 06 | `test_profile` | Set SOCKS5, proxy DNS and Firefox fingerprinting controls. Disable WebRTC, WebGL, HTTP/3, prefetch and direct fallback. | ✅ Pass |
+
+### Privacy
+
+[Source · test_privacy.py](../tests/test_privacy.py) · Synthetic markers, simulated peers, temporary files and a loopback origin.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 07 | `test_routes` | Send domain, IPv4 and IPv6 requests to the mock Tor socket. Reject UDP and upstream refusal without a direct dial or resolver call. | ✅ Pass |
+| 08 | `test_scope` | Repeat the credential for identical inputs and change it for another room token or site. | ✅ Pass |
+| 09 | `test_sam` | Request transient I2P sessions with different IDs on loopback. Reject SAM 3.0. | ✅ Pass |
+| 10 | `test_record_delivery` | Observe four distinct recipient keys. Deliver one valid record and reject reordered, repeated, short and empty records. | ✅ Pass |
+| 11 | `test_metadata_visibility` | Preserve the TLS name and copied application headers at expected boundaries. Refuse plain HTTP bytes on the public TLS path. | ✅ Pass |
+| 12 | `test_router_startup` | Clean up both failed router launches, omit the marker from diagnostics and child environments, and bind SAM to loopback. | ✅ Pass |
+| 13 | `test_pilot_env` | Exclude an unrelated parent variable from pilot SSH startup. | ✅ Pass |
+| 14 | `test_router_exit_and_capacity` | Accept 32 simulated clients, close the excess connection, request a 0600 browser socket and close listeners on child exit. | ✅ Pass |
+| 15 | `test_concurrent_start` | Reject a second start while the room lock is held. | ✅ Pass |
+| 16 | `test_worker_env` | Exclude an unrelated parent variable from worker startup. | ✅ Pass |
+| 17 | `test_file_error` | Return an error for a missing profile without displaying its marked filename. | ✅ Pass |
+| 18 | `test_private_write` | Leave no partial file after simulated disk exhaustion and create the successful file with mode 0600. | ✅ Pass |
+| 19 | `test_handbook_origin` | Return the fixed demo page without a server banner, logged query marker or reflected host and address. | ✅ Pass |
+
+### Native sites
+
+[Source · test_native.py](../tests/test_native.py) · Local TCP and XSIAR.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 20 | `test_encrypted_exchange` | Exchange a 16,000-byte request, a 32,000-byte reply and an end marker. | ✅ Pass |
+| 21 | `test_wrong_site_identity` | Reject a publisher whose identity differs from the requested pin. | ✅ Pass |
+| 22 | `test_no_direct_fallback` | Return SOCKS failures for the tested invalid names, public HTTP and missing overlay socket. | ✅ Pass |
+
+### IP links
+
+[Source · test_iplink.py](../tests/test_iplink.py) · Synthetic packets over loopback. Real TUN devices are covered separately.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 23 | `test_ipv4` | Preserve IPv4 packet bytes in both directions for TCP, UDP and ICMP protocol numbers. | ✅ Pass |
+| 24 | `test_ipv6` | Preserve IPv6 packet bytes in both directions for TCP, UDP and ICMPv6 protocol numbers. | ✅ Pass |
+| 25 | `test_unenrolled_identity` | Reject the wrong pinned peer. | ✅ Pass |
+| 26 | `test_address_and_size_policy` | Reject empty, short, oversized and reversed packets. | ✅ Pass |
+| 27 | `test_selected_exit_prefix` | Permit the chosen subnet only when the matching route and direction are configured. | ✅ Pass |
+
+### Service
+
+[Source · test_service.py](../tests/test_service.py) · The relay test contains several checks under a single method.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 28 | `test_case_dot_and_v3_checksum` | Normalize case and trailing dots, resolve a signed alias, and reject bad checksums and unknown names. | ✅ Pass |
+| 29 | `test_service` | Exercise signed profiles, relay pins, local origins, lifecycle, restart, identity checks and transport loss. | ✅ Pass |
+
+## Integration checks
+
+| Environment | What GitHub verified | Evidence |
+| --- | --- | --- |
+| Signed SSH profile | Reject modified profile data, a missing holder, a wrong host pin and a duplicate start. Stop after transport loss. | [✅ Relay job][relay] |
+| Three SSH processes | Exchange a bidirectional IPv4 packet fixture over the authenticated IP link. [Helper](../tests/iplink_relays.py) | [✅ Relay job][relay] |
+| Linux TUN · IPv4 | Ping the exit and routed subnet, fetch HTTP, echo UDP, disconnect and verify loss of subnet access and no default route. [Script](../tests/kernel_iplink.py) | [✅ Relay job][relay] |
+| Linux TUN · IPv6 | Repeat with IPv6 addresses and an IPv6 route. | [✅ Relay job][relay] |
+| Tor · signed profile | Fetch the private v3 origin by its onion name and a profile-scoped alias. | [✅ Tor job][relay] |
+| Tor · automatic | Fetch and compare an 80-byte page via a private Tor client. [Script](../tests/automatic_onion.py) | [✅ Tor job][relay] |
+| Automatic room | Start, check status, stop, restart and stop with no supplied keys or profile. | [✅ Automatic job][automatic] |
+| Native .xsmog | Retrieve the expected 36 kB page through separate routers on an isolated seven-router I2P network. [Script](../tests/i2p_network.py) | [✅ Automatic job][automatic] |
+| Browser network | Check loopback only, no host resolver path, and no external IPv4 or IPv6 TCP or UDP route on ports 53 and 443. [Script](../tests/browser_lab.py) | [✅ Browser job][browser] |
+| Headless Firefox | Two launches sent the synthetic hostname through SOCKS. The page checked for a previous cookie, WebRTC, WebGL and a zero timezone offset. | [✅ Browser job][browser] |
+
+**Why UDP appears twice.** Browser isolation blocks direct external UDP. The separate IP pilot deliberately carries UDP inside an enrolled route. Neither test measures unrelated device traffic.
+
+Firefox logged graphics and nested sandbox warnings. The headless checks used an administrator-provisioned test namespace with a non-root browser identity. They do not establish desktop compatibility or prove that browser fingerprints are indistinguishable.
+
+## Package checks
+
+| Step | Result for the recorded run |
+| --- | --- |
+| Match the requested version to project metadata | [✅ Passed][build] |
+| Build wheel and source archive, run strict Twine checks on both | [✅ Passed][build] |
+| Install the wheel, run pip dependency checks and verify the Unix manual | [✅ Passed][build] |
+| Run the installed suite outside the source tree | [✅ 29/29][build] |
+| Store the distributions as GitHub Actions artifacts | [✅ Passed][build] |
+| Publish on PyPI | [🔴 Upload blocked][publish] · No matching Trusted Publisher in this run |
+
+Publishing is a separate operation. See [release workflow history](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) for later attempts.
+
+## Unverified areas
+
+| Area | What remains open |
+| --- | --- |
+| Desktop and tracking | Graphical Wayland sessions, redirects, third-party resources and browser recognition across sites |
+| Network | Packet captures at startup and shutdown, DNS outside the fixtures, real circuit reuse, public exits and timing correlation |
+| Host and failure recovery | Other local users, crash dumps, sleep, network changes, sustained overload and an actual full disk |
+| Deployment | Independent relay operators, Internet NAT, performance and an independent review of the protocol and artifacts |
+
+## Reproduce a result
+
+Use a disposable Linux host with the project installed. The full suite needs OpenSSH client and server, SSH agent support and curl. CI provisions the additional private networks, Firefox and TUN fixtures. The ordinary unittest command alone does not run the standalone labs.
+
+| Scope | Command or workflow |
+| --- | --- |
+| Browser configuration | `python -m unittest discover -v -s tests -p test_browser.py` |
+| Privacy regressions | `python -m unittest discover -v -s tests -p test_privacy.py` |
+| All five test modules | `python -m unittest discover -v -s tests` |
+| Linux integrations | [Service workflow](../.github/workflows/mogra.yml) |
+| Package verification | [Release workflow](../.github/workflows/publish.yml) · Running this workflow also attempts publication. |
+
+[README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
+
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302117281
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302117354
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302116992
+[build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
+[publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744

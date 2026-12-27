@@ -18,11 +18,13 @@ jobs:
           command -v sshd
           sudo install -d -m 0755 /run/sshd
       - name: Exercise XSIAR and three disposable loopback relays
-        run: /tmp/mogra-venv/bin/python -m unittest discover -v -s tests
-      - name: Verify IP traffic over real Linux TUN devices and three relays
-        run: |
-          sudo /tmp/mogra-venv/bin/python tests/kernel_iplink.py
-          sudo /tmp/mogra-venv/bin/python tests/kernel_iplink.py --ipv6
+        run: /tmp/mogra-venv/bin/python tests/ci_suite.py local
+      - name: IPv4 through Linux TUN and three relays
+        id: tun4
+        run: sudo /tmp/mogra-venv/bin/python tests/kernel_iplink.py
+      - name: IPv6 through Linux TUN and three relays
+        id: tun6
+        run: sudo /tmp/mogra-venv/bin/python tests/kernel_iplink.py --ipv6
       - name: Obtain the pinned Tor integration test harness
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,6 +37,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Reach a v3 onion site on a private Tor network
+        id: onion
         env:
           CHUTNEY_TOR_SANDBOX: "0"
           CHUTNEY_START_TIME: "90"
@@ -65,8 +68,20 @@ jobs:
           export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
           export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" && $2 ~ /^[0-9]+$/ {print $2}' net/nodes/*c/torrc | tail -1)"
           test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
-          /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/tests"
+          /tmp/mogra-venv/bin/python "$GITHUB_WORKSPACE/tests/ci_suite.py" tor
           /tmp/mogra-venv/bin/python "$GITHUB_WORKSPACE/tests/automatic_onion.py"
+      - name: Summarize Relay integrations
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'TABLE'
+          ### Relay integrations
+
+          | Check | Outcome |
+          | --- | --- |
+          | IPv4 · ping, HTTP, UDP and disconnect | ${{ steps.tun4.outcome }} |
+          | IPv6 · ping, HTTP, UDP and disconnect | ${{ steps.tun6.outcome }} |
+          | Private Tor · v3 and profile alias | ${{ steps.onion.outcome }} |
+          TABLE
   automatic:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -84,6 +99,7 @@ jobs:
           python3 -m venv /tmp/mogra-auto
           /tmp/mogra-auto/bin/pip install .
       - name: Start and stop with no supplied keys or profile
+        id: restart
         run: |
           sudo ip netns add mogra-start
           trap 'sudo ip netns delete mogra-start' EXIT
@@ -97,6 +113,7 @@ jobs:
             mogra stop
           '
       - name: Fetch a native site across an isolated I2P network
+        id: native
         run: |
           sudo ip netns add mogra-test
           trap 'sudo ip netns delete mogra-test' EXIT
@@ -105,6 +122,17 @@ jobs:
           # The namespace contains only loopback and has no default route or external interface.
           for i in $(seq 1 7); do sudo ip -n mogra-test addr add "45.$i.23.1/32" dev lo; done
           sudo ip netns exec mogra-test sudo -u "$(id -un)" -H /tmp/mogra-auto/bin/python tests/i2p_network.py
+      - name: Summarize Automatic rooms
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'TABLE'
+          ### Automatic rooms
+
+          | Check | Outcome |
+          | --- | --- |
+          | Start, status, stop and restart | ${{ steps.restart.outcome }} |
+          | Native .xsmog · isolated I2P fetch | ${{ steps.native.outcome }} |
+          TABLE
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -119,8 +147,19 @@ jobs:
           command -v firefox
           readlink -f "$(command -v firefox)"
       - name: Exercise Firefox in a disconnected test network
+        id: firefox
         run: |
           sudo ip netns add browser-lab
           trap 'sudo ip netns delete browser-lab' EXIT
           sudo ip -n browser-lab link set lo up
           sudo ip netns exec browser-lab env PYTHONPATH="$PWD" /usr/bin/python3 tests/browser_lab.py
+      - name: Summarize Browser integration
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'TABLE'
+          ### Browser integration
+
+          | Check | Outcome |
+          | --- | --- |
+          | Disconnected network · two headless Firefox sessions | ${{ steps.firefox.outcome }} |
+          TABLE

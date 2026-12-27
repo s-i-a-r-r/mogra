@@ -4,6 +4,8 @@
 
 22 tests passed. One integration test failed during SSH agent setup. Four exposure categories were addressed in this copy. No packets were captured. The evidence comes from in-memory streams, mock launch arguments, filesystem checks and our own loopback endpoints.
 
+See [0.3.0a3 test results](testing.md) for later Linux integrations, including the SSH check that was blocked here.
+
 The fixes are included in 0.3.0a2. The release also pins setuptools to 84.2.1 and removes external website tests. The table below records the original review.
 
 [Plan and criteria](privacy-audit-plan.md) · [Regression tests](../tests/test_privacy.py) · [Operator handbook](handbook.md)

@@ -1,6 +1,6 @@
 ![MOGRA • Linux networking with Tor, I2P and XSIAR](docs/assets/mogra-banner.svg)
 
-**Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](docs/ip-pilot.md) · [Privacy review](docs/privacy-audit.md)
+**Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](docs/ip-pilot.md) · [Tests](docs/testing.md) · [Privacy review](docs/privacy-audit.md)
 
 Start one local proxy. MOGRA chooses Tor or I2P from the address you open.
 
@@ -76,6 +76,22 @@ Copy the **full printed hostname** into your configured browser with `http://` i
 ![The first 52 characters identify the publisher key. The next 52 locate the I2P destination. Each endpoint creates two recipient pairs and one signing pair per connection.](docs/assets/keys.svg)
 
 The persistent publisher signer is separate from the six fresh pairs. Anyone who can read the saved identity and its unlock material can reuse it. [Key lifetimes and backups](docs/handbook.md#keys-and-connections)
+
+## Test results
+
+**0.3.0a3 · 29 distinct tests passed** in each of three runs covering loopback, private Tor and the installed wheel.
+
+| Test group | Passed | Coverage |
+| --- | ---: | --- |
+| [Privacy](docs/testing.md#privacy) | 13/13 | Routing, metadata, local state and failures |
+| [Browser](docs/testing.md#browser) | 6/6 | Firefox settings, isolation and startup |
+| [IP links](docs/testing.md#ip-links) | 5/5 | IPv4, IPv6, peers and route policy |
+| [Native sites](docs/testing.md#native-sites) | 3/3 | XSIAR exchange, site identity and route failure |
+| [Service](docs/testing.md#service) | 2/2 | Onion names, SSH relays and lifecycle |
+
+[All 29 results](docs/testing.md#individual-tests) · [Integration checks](docs/testing.md#integration-checks) · [Package checks](docs/testing.md#package-checks) · [What remains untested](docs/testing.md#unverified-areas)
+
+The separate Linux labs passed for headless Firefox, private Tor, isolated I2P and both TUN address families. Graphical Wayland sessions and live packet captures remain unverified.
 
 ## Ordinary proxy boundaries
 
