@@ -38,10 +38,10 @@ def command(endpoint, firefox, screen):
         "--ro-bind", str(Path(__file__).with_name("_isolated.py").absolute()), "/session.py",
     ]
     for dest in ("/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/fonts",
-                 "/etc/ssl/certs", "/usr/share/ca-certificates"):
+                 "/etc/ssl/certs"):
         if Path(dest).is_symlink():
             cmd.extend(["--symlink", os.readlink(dest), dest])
-        elif Path(dest).exists() and not dest.startswith("/usr/"):
+        elif Path(dest).exists():
             cmd.extend(["--ro-bind", dest, dest])
     if screen is not None:
         cmd.extend(["--ro-bind", str(screen), "/tmp/runtime/wayland-0",
@@ -56,6 +56,7 @@ def launch(room):
     check(endpoint.is_socket() and not endpoint.is_symlink()
           and endpoint.stat().st_uid == os.getuid() and not endpoint.stat().st_mode & 0o077,
           "Start or restart this room in automatic mode with the updated MOGRA")
+    check(os.geteuid() != 0, "Run the browser as a normal desktop user")
     check(Path("/usr/bin/bwrap").is_file(), "Install bubblewrap for isolated browsing")
     firefox = next((p for p in (Path("/usr/bin/firefox-esr"), Path("/usr/bin/firefox"))
                     if p.is_file() and p.resolve().is_relative_to("/usr")), None)

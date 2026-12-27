@@ -11,6 +11,7 @@ from mogra.browser import command
 
 PROBE = """
 import os, socket
+assert os.geteuid() != 0
 assert [s for _,s in socket.if_nameindex()] == ['lo']
 assert not os.path.exists('/etc/resolv.conf')
 assert not os.path.exists('/run/systemd/resolve')
@@ -40,7 +41,7 @@ fetch(ok ? '/pass' : '/fail');
 
 async def main():
     firefox = shutil.which('firefox') or shutil.which('firefox-esr')
-    assert firefox and os.geteuid() != 0
+    assert firefox
     assert {name for _, name in socket.if_nameindex()} == {"lo"}
     result = asyncio.Queue()
 
@@ -76,6 +77,10 @@ async def main():
         endpoint = Path(tmp)/'browser'
         async with await asyncio.start_unix_server(proxy, endpoint):
             cmd = command(endpoint, firefox, None)
+            if os.geteuid() == 0:
+                # Only the disconnected CI fixture provisions namespaces as admin.
+                # Map a non-root identity for both the probe and the browser.
+                cmd[1:1] = ["--uid", "1000", "--gid", "1000"]
             if Path(firefox).resolve().is_relative_to('/opt'):
                 i = cmd.index('--')
                 cmd[i:i] = ['--ro-bind', '/opt', '/opt']

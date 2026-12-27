@@ -1,5 +1,11 @@
 # MOGRA changes
 
+## 0.3.0a3 · Alpha
+
+- Added [mogra browser](docs/browser.md) for isolated Firefox sessions on compatible Linux Wayland desktops.
+- Added a per-room, owner-only browser socket for automatic rooms. Restart existing rooms after upgrading.
+- Added browser preference tests and a disconnected Firefox integration fixture.
+
 ## 0.3.0a2 · Alpha
 
 | Area | What changed |

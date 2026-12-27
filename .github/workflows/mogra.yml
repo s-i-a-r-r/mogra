@@ -123,4 +123,4 @@ jobs:
           sudo ip netns add browser-lab
           trap 'sudo ip netns delete browser-lab' EXIT
           sudo ip -n browser-lab link set lo up
-          sudo ip netns exec browser-lab sudo -u "$(id -un)" -H env PYTHONPATH="$PWD" /usr/bin/python3 tests/browser_lab.py
+          sudo ip netns exec browser-lab env PYTHONPATH="$PWD" /usr/bin/python3 tests/browser_lab.py
