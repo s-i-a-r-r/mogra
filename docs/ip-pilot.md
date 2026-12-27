@@ -17,6 +17,21 @@ flowchart TD
 
 Linux routing selects the packets. MOGRA checks their addresses, wraps each packet in an XSIAR record and sends it down nested OpenSSH connections. On arrival, the peer verifies the record and its source and destination policy before writing the packet to its TUN. Point-to-point IP addresses work by default; wider prefixes require explicit configuration on both ends. The peer process listens only on loopback at the exit.
 
+## Private trial on one Linux machine
+
+Use a disposable Ubuntu Linux virtual machine with Python 3.11 or newer, the TUN driver, OpenSSH client/server, iproute2, iputils-ping and curl installed. Run these commands from the extracted source directory. Administrator access is needed to create the isolated network namespaces and attach the virtual devices.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+test -c /dev/net/tun
+sudo install -d -m 0755 /run/sshd
+sudo .venv/bin/python tests/kernel_iplink.py
+sudo .venv/bin/python tests/kernel_iplink.py --ipv6
+```
+
+Each invocation creates temporary client, gateway and service networks on the same machine, starts three SSH relays with disposable keys, and establishes the XSIAR link. It pings the peer and a service on a second subnet, fetches a page, exchanges a UDP datagram, disconnects, and checks that the service becomes unreachable. A passing run prints the address family and `disconnect verified`. The fixture closes its processes and removes the namespaces on normal exit. It uses no public relay, external exit or public service address.
+
 ## Set up two endpoints
 
 Use separate Linux hosts with TUN support for the client and exit. Install the development checkout on both with Python 3.11+, then activate the environment. Install iproute2, openssh-client and iputils-ping on the client and exit. Provision entry, middle and exit SSH accounts using the [signed profile guide](../SSH-PROFILES.md). In the exit account's PermitOpen configuration, allow **127.0.0.1:17760**. Select the exit by selecting its signed profile. The example uses room default and the holder names alice and bob. When sealing a new route with XSIAR 0.8.1, include `--i-understand-no-recovery` if the CLI requests it.
@@ -79,7 +94,7 @@ PY
 
 4. Stop the client process with Ctrl-C. With the peer-only route still installed, repeat the application request and check that it fails. Stop the exit process. Remove the dedicated interface on each host with `sudo ip tuntap del dev mgpilot mode tun` after testing.
 
-For IPv6, configure a dedicated interface on each side with peer addresses from your own unused IPv6 prefix and pass matching IPv6 addresses to serve and join. The pilot transports one address family per invocation.
+For IPv6, configure a dedicated interface on each side with local /128 addresses from your own unused IPv6 prefix. Install an explicit /128 route to the other endpoint on that TUN, setting the local tunnel address as the preferred source. For example, on the visitor run `sudo ip -6 route replace fd77::2/128 dev mgpilot src fd77::1` after assigning fd77::1/128 and bringing the TUN up. Reverse the addresses on the exit. Pass the matching IPv6 addresses to serve and join. The pilot transports one address family per invocation.
 
 ## Select an exit prefix
 
@@ -99,7 +114,7 @@ The client authenticates to its relays with persistent SSH accounts. The exit se
 
 ## Verification status
 
-Local tests exchanged IPv4 and IPv6 packet fixtures in both directions using real XSIAR operations, a TCP connection, and datagram sockets in place of TUN devices. Protocol fields exercised TCP, UDP and ICMP/ICMPv6. Checks cover a mismatched peer signing identity, packet-size and address validation, and opted-in subnet routing. These tests do not exercise kernel forwarding, NAT, independent public relays, or real applications. The two-host procedure above is the acceptance test for those deployment components.
+Local tests exchanged IPv4 and IPv6 packet fixtures in both directions using real XSIAR operations, a TCP connection, and datagram sockets in place of TUN devices. Protocol fields exercised TCP, UDP and ICMP/ICMPv6. Checks cover a mismatched peer signing identity, packet-size and address validation, and opted-in subnet routing. A separate [Linux CI test](https://github.com/s-i-a-r-r/mogra/actions/runs/52116034019) used real TUN devices and three SSH relay processes in isolated namespaces. Both IPv4 and IPv6 carried ICMP, an HTTP fetch and a UDP echo to a different subnet behind the selected exit. Disconnecting made that subnet unreachable in the test. Internet NAT, public relays and performance on independently operated hosts remain unverified.
 
 ```sh
 python -m unittest discover -s tests -p test_iplink.py -v

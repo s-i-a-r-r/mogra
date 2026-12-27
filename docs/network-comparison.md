@@ -5,7 +5,7 @@ Comparison baseline: the features described by the [Lokinet homepage](https://lo
 | Capability | MOGRA evidence and remaining work |
 | --- | --- |
 | Private websites and ordinary browsing | Released 0.2.0 uses Tor for public HTTPS and .onion, and I2P plus XSIAR for native .xsmog. Deployment of .xsmog publishers over a self-discovering MOGRA network remains open. |
-| General IP traffic for apps, including UDP | Private Linux IP-link prototype with a TUN adapter and packet tests. Verify actual TCP, UDP and ICMP between enrolled hosts, routing failures and restoration. |
+| General IP traffic for apps, including UDP | In [isolated Linux CI](https://github.com/s-i-a-r-r/mogra/actions/runs/52116034019), IPv4 and IPv6 carried HTTP, UDP echo and ping to a service subnet over three enrolled SSH relays. Disconnect behavior passed. Deployment on independently operated hosts remains open. |
 | User-selectable exits and exit operation | An operator chooses a signed three-hop route and explicit allowed prefixes. Internet exit NAT, address policy, default-route and DNS setup, rollback and leak tests across both address families are outstanding. |
 | Decentralized service nodes | The pilot enrolls known operator hosts. Public peer discovery, membership policy, bootstrap, churn handling and participation by independent operators remain open. |
 | Human-readable network-wide names | Native .xsmog uses a key-backed address. Short aliases in legacy profiles are scoped to a room. A global name system needs ownership, renewal, update and conflict rules plus independent resolvers. |

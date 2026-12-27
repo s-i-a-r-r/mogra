@@ -14,7 +14,7 @@ MOGRA is an independent Linux SOCKS5 service. Installing MOGRA installs the publ
 
 ### Development IP pilot
 
-The 0.3.0a1 working build adds an operator-run, three-relay IP link with XSIAR peer authentication and encrypted IP packets. [Setup, packet flow and deployment checks](docs/ip-pilot.md) · [Lokinet feature comparison](docs/network-comparison.md) · [Unix manual](man/mogra.1)
+The 0.3.0a1 working build adds an operator-run, three-relay IP link with XSIAR peer authentication and encrypted IP packets. [Try the private network on one Linux machine](docs/ip-pilot.md#private-trial-on-one-linux-machine) · [Packet flow and deployment checks](docs/ip-pilot.md) · [Lokinet feature comparison](docs/network-comparison.md) · [Unix manual](man/mogra.1)
 
 ### Start browsing
 
