@@ -6,7 +6,6 @@ import os
 import shutil
 import signal
 import socket
-import tempfile
 from pathlib import Path
 
 from . import sam
@@ -75,23 +74,19 @@ async def routers(room, directory, stopping):
     )
     async with contextlib.AsyncExitStack() as stack:
         children = []
-        diagnostics = []
         for cmd in commands:
-            output = stack.enter_context(tempfile.TemporaryFile())
-            diagnostics.append(output)
             child = await asyncio.create_subprocess_exec(
-                *cmd, stdin=asyncio.subprocess.DEVNULL, stdout=output,
-                stderr=output, start_new_session=True)
+                *cmd, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL, start_new_session=True,
+                env={"PATH": os.defpath, "HOME": str(Path.home()), "LC_ALL": "C"})
             stack.push_async_callback(stop_process, child)
             children.append(child)
         async with asyncio.timeout(35):
             while True:
                 check(not stopping.is_set(), "Startup interrupted")
-                for child, cmd, output in zip(children, commands, diagnostics, strict=True):
+                for child, cmd in zip(children, commands, strict=True):
                     if child.returncode is not None:
-                        output.seek(0)
-                        detail = output.read(4096).decode(errors="replace").splitlines()
-                        raise ValueError(f"{Path(cmd[0]).name} startup failed: " + (detail[-1][:180] if detail else str(child.returncode)))
+                        raise ValueError(f"{Path(cmd[0]).name} startup failed (exit {child.returncode})")
                 if (directory / "tor").is_socket():
                     try:
                         async with sam.connection(sam_port):

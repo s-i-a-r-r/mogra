@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 278" width="960" height="278" role="img"><title>MOGRA covers configured SOCKS TCP traffic only</title><rect width="960" height="278" rx="22" fill="#102e32"/><g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="30" y="45" fill="#fffdf5" font-size="29" font-weight="700">What the proxy covers</text>
+<rect x="28" y="70" width="440" height="183" rx="11" fill="#20464a"/>
+<text x="48" y="108" fill="#9ee4c3" font-size="23" font-weight="700">Through MOGRA</text>
+<path d="M48 138l6 6 11 -13" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="80" y="145" fill="#fffdf5" font-size="20" font-weight="400">TCP sent to SOCKS5</text>
+<path d="M48 177l6 6 11 -13" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="80" y="184" fill="#fffdf5" font-size="20" font-weight="400">Names sent through SOCKS5</text>
+<path d="M48 216l6 6 11 -13" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="80" y="223" fill="#fffdf5" font-size="20" font-weight="400">Native site identity checks</text>
+<rect x="490" y="70" width="440" height="183" rx="11" fill="#20464a"/>
+<text x="510" y="108" fill="#ffcb7b" font-size="23" font-weight="700">Outside its control</text>
+<path d="M512 131l13 13m0 -13l-13 13" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="542" y="145" fill="#fffdf5" font-size="20" font-weight="400">Apps that bypass the proxy</text>
+<path d="M512 170l13 13m0 -13l-13 13" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="542" y="184" fill="#fffdf5" font-size="20" font-weight="400">Device DNS and UDP traffic</text>
+<path d="M512 209l13 13m0 -13l-13 13" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="542" y="223" fill="#fffdf5" font-size="20" font-weight="400">Cookies, logins and fingerprints</text>
+</g></svg>

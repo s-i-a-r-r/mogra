@@ -44,8 +44,13 @@ def unlock(args, state):
 
 def launch(room, raw):
     os.umask(0o077)
+    env = {"PATH": os.defpath, "HOME": str(Path.home()), "LC_ALL": "C"}
+    if "XDG_STATE_HOME" in os.environ:
+        env["XDG_STATE_HOME"] = os.environ["XDG_STATE_HOME"]
+    if not raw.startswith(b"AUTO ") and "SSH_AUTH_SOCK" in os.environ:
+        env["SSH_AUTH_SOCK"] = os.environ["SSH_AUTH_SOCK"]
     child = subprocess.Popen(
-        [sys.executable, "-m", "mogra", "_worker", room], start_new_session=True,
+        [sys.executable, "-m", "mogra", "_worker", room], env=env, start_new_session=True,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
     try:
@@ -67,6 +72,14 @@ def launch(room, raw):
         child.stdout.close()
 
 
+def diagnostic(exc):
+    if isinstance(exc, TimeoutError):
+        return "Operation timed out"
+    if isinstance(exc, OSError):
+        return f"Operating system error (errno {exc.errno})" if exc.errno else "Operating system error"
+    return str(exc)
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["service"]:
@@ -78,7 +91,7 @@ def main(argv=None):
             return 0
         except (ValueError, TypeError, OSError, TimeoutError) as exc:
             if not sys.stdout.closed:
-                print(str(exc) or "Worker startup timed out", flush=True)
+                print(diagnostic(exc) or "Worker startup timed out", flush=True)
             return 1
     p = argparse.ArgumentParser(prog="mogra", description="MOGRA privacy proxy and experimental private IP links")
     ops = p.add_subparsers(dest="op", required=True)
@@ -142,7 +155,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         return 130
     except (OSError, ValueError, TypeError, ImportError, EOFError, ExceptionGroup) as exc:
-        print(str(exc), file=sys.stderr)
+        print(diagnostic(exc), file=sys.stderr)
         return 1
 
 

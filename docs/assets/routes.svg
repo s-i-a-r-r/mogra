@@ -1,20 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="950" height="365" viewBox="0 0 950 365" role="img" aria-labelledby="title desc">
-<title id="title">How MOGRA chooses a network route</title>
-<desc id="desc">Public HTTPS and onion services use Tor. Native xsmog sites use I2P with XSIAR. The separate IP pilot routes selected Linux traffic through operator-managed relays with XSIAR at both endpoints.</desc>
-<rect width="950" height="365" rx="18" fill="#112f34"/>
-<g font-family="system-ui, sans-serif" fill="#f2faf3">
-<text x="35" y="52" font-size="30" font-weight="700">MOGRA</text>
-<text x="174" y="51" font-size="19" fill="#ade1ce">How a connection reaches its destination</text>
-<g font-size="13" font-weight="700" fill="#9cd4ca">
-<text x="35" y="98">APPLICATION REQUEST</text><text x="358" y="98">NETWORK</text><text x="660" y="98">DESTINATION</text>
-</g>
-<g fill="#1d4348"><rect x="24" y="112" width="902" height="47" rx="6"/><rect x="24" y="167" width="902" height="47" rx="6"/><rect x="24" y="222" width="902" height="47" rx="6"/></g>
-<rect x="24" y="288" width="902" height="54" rx="6" fill="#354346"/>
-<g font-size="17">
-<text x="35" y="142">HTTPS on port 443</text><text x="358" y="142">Tor circuit and exit</text><text x="660" y="142">Public website</text>
-<text x="35" y="197">v3 .onion address</text><text x="358" y="197">Tor rendezvous</text><text x="660" y="197">Onion service</text>
-<text x="35" y="252">Native .xsmog address</text><text x="358" y="252">I2P tunnels</text><text x="660" y="252">XSIAR-verified publisher</text>
-<text x="35" y="320" fill="#ffdbac">IP pilot: selected packets</text><text x="358" y="320">Three enrolled SSH relays</text><text x="660" y="320">XSIAR-verified IP peer</text>
-</g>
-<g fill="#9cd4ca" font-size="21"><text x="301" y="143">→</text><text x="301" y="198">→</text><text x="301" y="253">→</text><text x="301" y="322">→</text><text x="606" y="143">→</text><text x="606" y="198">→</text><text x="606" y="253">→</text><text x="606" y="322">→</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444" role="img"><title>MOGRA routes by destination. The IP pilot is separate.</title><rect width="960" height="444" rx="22" fill="#102e32"/><g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="30" y="46" fill="#fffdf5" font-size="30" font-weight="700">One proxy. Three destinations.</text>
+<text x="687" y="44" fill="#9ee4c3" font-size="22" font-weight="700">127.0.0.1 : 17650</text>
+<text x="34" y="91" fill="#c3d8d5" font-size="16" font-weight="700">YOU OPEN</text>
+<text x="370" y="91" fill="#c3d8d5" font-size="16" font-weight="700">MOGRA USES</text>
+<text x="683" y="91" fill="#c3d8d5" font-size="16" font-weight="700">YOU REACH</text>
+<rect x="24" y="106" width="912" height="64" rx="11" fill="#20464a"/>
+<rect x="24" y="106" width="7" height="64" rx="3" fill="#9ee4c3"/>
+<path d="M57 138h28m-14 -14q-13 14 0 28q13 -14 0 -28m0 0a14 14 0 1 0 .01 0" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<text x="108" y="147" fill="#9ee4c3" font-size="23" font-weight="700">HTTPS · 443</text>
+<path d="M287 138h52m-8 -8l8 8 -8 8" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="369" y="146" fill="#fffdf5" font-size="22" font-weight="700">Tor exit</text>
+<path d="M602 138h50m-8 -8l8 8 -8 8" fill="none" stroke="#9ee4c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="682" y="146" fill="#fffdf5" font-size="22" font-weight="700">Public website</text>
+<rect x="24" y="181" width="912" height="64" rx="11" fill="#20464a"/>
+<rect x="24" y="181" width="7" height="64" rx="3" fill="#b6d5ff"/>
+<path d="M71 228.0q-28.0 -8.0 0 -32.0q28.0 24.0 0 32.0Z" fill="none" stroke="#b6d5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<path d="M71 225.0q-17.2 -6.0 0 -23.0q17.2 16.98 0 23.0Z" fill="none" stroke="#b6d5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<path d="M71 222.0q-6.399999999999999 -4.0 0 -14.0q6.399999999999999 9.96 0 14.0Z" fill="none" stroke="#b6d5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<text x="108" y="222" fill="#b6d5ff" font-size="23" font-weight="700">.onion</text>
+<path d="M287 213h52m-8 -8l8 8 -8 8" fill="none" stroke="#b6d5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="369" y="221" fill="#fffdf5" font-size="22" font-weight="700">Tor rendezvous</text>
+<path d="M602 213h50m-8 -8l8 8 -8 8" fill="none" stroke="#b6d5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="682" y="221" fill="#fffdf5" font-size="22" font-weight="700">Onion service</text>
+<rect x="24" y="256" width="912" height="64" rx="11" fill="#20464a"/>
+<rect x="24" y="256" width="7" height="64" rx="3" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(0 71 288)" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(60 71 288)" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(120 71 288)" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(180 71 288)" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(240 71 288)" fill="#ffcb7b"/>
+<ellipse cx="71" cy="280" rx="4" ry="8" transform="rotate(300 71 288)" fill="#ffcb7b"/>
+<text x="108" y="297" fill="#ffcb7b" font-size="23" font-weight="700">.xsmog</text>
+<path d="M287 288h52m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="369" y="296" fill="#fffdf5" font-size="22" font-weight="700">I2P + XSIAR</text>
+<path d="M602 288h50m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<text x="682" y="296" fill="#fffdf5" font-size="22" font-weight="700">Native site</text>
+<path d="M28 345H930" fill="none" stroke="#4b6b6b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+<text x="33" y="381" fill="#ffcb7b" font-size="22" font-weight="700">Separate IP pilot</text>
+<text x="33" y="411" fill="#c3d8d5" font-size="18" font-weight="400">Linux TUN</text>
+<path d="M253 387h53m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<circle cx="333" cy="387" r="9" fill="#ffcb7b"/>
+<text x="351" y="394" fill="#fffdf5" font-size="21" font-weight="700">Entry</text>
+<path d="M438 387h53m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<circle cx="518" cy="387" r="9" fill="#ffcb7b"/>
+<text x="536" y="394" fill="#fffdf5" font-size="21" font-weight="700">Middle</text>
+<path d="M635 387h53m-8 -8l8 8 -8 8" fill="none" stroke="#ffcb7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<circle cx="715" cy="387" r="9" fill="#ffcb7b"/>
+<text x="733" y="394" fill="#fffdf5" font-size="21" font-weight="700">Exit</text>
 </g></svg>

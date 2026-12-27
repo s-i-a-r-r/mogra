@@ -1,28 +1,74 @@
-# MOGRA
+![MOGRA • Linux networking with Tor, I2P and XSIAR](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/mogra-banner.svg)
 
-MOGRA is a Linux networking service for browsing public HTTPS sites, visiting Tor onion services, and publishing XSIAR-authenticated .xsmog sites. Version 0.3.0a1 adds an experimental private IP link for enrolled operators.
+**Linux · Python 3.11+ · 0.3.0a2 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/docs/ip-pilot.md) · [Privacy review](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md)
 
-![MOGRA routing for public HTTPS, onion, xsmog and selected IP packets](https://raw.githubusercontent.com/s-i-a-r-r/mogra/73db62d9d6961484b2c165ba68b8a7b388b85ee7/docs/assets/routes.svg)
+Point a SOCKS5 app at MOGRA. The address selects the network.
 
-## Start a browser connection
+![Public HTTPS uses a Tor exit. Onion services use Tor rendezvous. Native .xsmog sites use I2P and XSIAR. The separate Linux IP pilot uses three SSH relays.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/routes.svg)
 
-Install Tor and i2pd using your Linux package manager. With MOGRA installed in a Python 3.11+ environment, run the commands below as your normal user.
+## Quick start
+
+**1 · Install** on Debian or Ubuntu using the prerelease below.
+
+```sh
+sudo apt-get install tor i2pd python3-venv
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install mogra-service==0.3.0a2
+```
+
+**2 · Start** as your normal user.
 
 ```sh
 mogra service start
 mogra status
-curl --noproxy '' --proxy socks5h://127.0.0.1:17650 https://example.org/
-mogra stop
 ```
 
-For browsing, select SOCKS5 at 127.0.0.1, port 17650, and enable proxy hostname resolution. MOGRA starts a private Tor client for HTTPS and .onion traffic and an I2P router for native .xsmog sites. Your app's proxy settings determine which traffic follows these routes.
+**3 · Connect** each app that should use MOGRA.
 
-## Publish a private site
+![Select SOCKS5, host 127.0.0.1, port 17650, and enable proxy DNS.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/settings.svg)
 
-With the automatic room and a loopback HTTP server on port 8080 running, use `mogra publish --name portal --origin-port 8080`. Share its full printed .xsmog hostname. Each connection uses fresh XSIAR recipient and signing keys. The long-lived publisher identity lets visitors verify the site.
+| Goal | Command |
+| --- | --- |
+| Check the listener | `mogra status` |
+| Start a separate room | `mogra start --room work --listen-port 17651` |
+| Stop that room | `mogra stop --room work` |
+| Stop the default room | `mogra stop` |
 
-## Try an operator-run IP link
+**Running** means the listener is ready. A successful fetch confirms that destination. Allow time for the first circuit or tunnel to form.
 
-An enrolled client and exit can exchange IP packets using two Linux TUN interfaces and a signed three-relay SSH profile. The operator provides the hosts, known SSH keys, XSIAR identities and interface configuration. The IP pilot has a different privacy model from the browser's Tor and I2P routes. It has no public peer-discovery service or automatic device-wide DNS configuration.
+## Publish a site
 
-See the [illustrated handbook](https://github.com/s-i-a-r-r/mogra/blob/pilot/private-ip-network/docs/handbook.md), [IP setup and troubleshooting](https://github.com/s-i-a-r-r/mogra/blob/pilot/private-ip-network/docs/ip-pilot.md) and [feature comparison](https://github.com/s-i-a-r-r/mogra/blob/pilot/private-ip-network/docs/network-comparison.md). For local help run `mogra --help` or `man mogra`. In a virtual environment, `man -l "$VIRTUAL_ENV/share/man/man1/mogra.1"` opens the installed page directly.
+With the default room running, activate the same virtual environment in two terminals. Leave both commands running.
+
+| Terminal | Command |
+| --- | --- |
+| A · Serve a fixed page | `python -m mogra.demo_origin` |
+| B · Publish it | `mogra publish --name portal --origin-port 8080` |
+
+Copy the **full printed hostname** into your configured browser with `http://` in front. The page should say **Hello from MOGRA**. The local label `portal` lets you reuse the address.
+
+![The first 52 characters identify the publisher key. The next 52 locate the I2P destination. Each endpoint creates two recipient pairs and one signing pair per connection.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/keys.svg)
+
+The persistent publisher signer is separate from the six fresh pairs. Anyone who can read the saved identity and its unlock material can reuse it. [Key lifetimes and backups](https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md#keys-and-connections)
+
+## Privacy boundaries
+
+![Only configured SOCKS TCP and proxy-resolved names follow these routes. Other apps, UDP, local DNS, logins and cookies remain outside proxy control.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/coverage.svg)
+
+Use a trusted single-user host. Local programs can reach SOCKS and SAM. Keep HTTPS certificate checks enabled. **No live packet capture was performed in the offline review.**
+
+| If you see | Check first |
+| --- | --- |
+| Stopped | Install Tor and i2pd. Check the room and port. |
+| Public page fails | Use HTTPS on 443 with proxy DNS. |
+| Native site fails | Recopy the entire address. Check both publisher terminals. |
+| Router exits | Check installation, private state permissions and free space. |
+
+[Service handbook](https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md) · [Manual](https://github.com/s-i-a-r-r/mogra/blob/main/man/mogra.1) · [Audit results](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md) · [Test plan](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit-plan.md) · [Changes](https://github.com/s-i-a-r-r/mogra/blob/main/CHANGELOG.md)
+
+## Optional IP pilot
+
+Two enrolled Linux endpoints exchange selected IP packets over three operator-managed SSH relays. XSIAR authenticates the endpoints. Operators supply the relays, TUN devices and routes. Device-wide DNS and a kill switch are outside this pilot.
+
+[Operator guide](https://github.com/s-i-a-r-r/mogra/blob/main/docs/ip-pilot.md) · [Signed SSH profiles](https://github.com/s-i-a-r-r/mogra/blob/main/SSH-PROFILES.md) · [Feature comparison](https://github.com/s-i-a-r-r/mogra/blob/main/docs/network-comparison.md) · [XSIAR](https://github.com/s-i-a-r-r/xsiar)

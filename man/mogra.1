@@ -1,4 +1,4 @@
-.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a1" "User Commands"
+.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a2" "User Commands"
 .SH NAME
 mogra \- browse overlay sites, publish native sites and run a private IP link
 .SH SYNOPSIS
@@ -46,11 +46,17 @@ settings are installed. Endpoints authenticate using XSIAR.
 /tmp/mogra-<uid>/<room>/ stores runtime controls.
 $XDG_STATE_HOME/mogra/<room>/ stores persistent room and publisher state;
 the default parent is ~/.local/state. ~/.i2pd/mogra-<room>/ stores I2P state.
+.SH PRIVACY
+Use a trusted single-user machine. Local programs can reach SOCKS and SAM.
+Applications select the proxy. Enable proxy DNS. Other traffic can bypass it.
+The worker uses installed dependencies and drops PYTHONPATH.
 .SH EXAMPLES
 .nf
 mogra service start
 mogra status
 curl --noproxy '' --proxy socks5h://127.0.0.1:17650 https://example.org/
+python -m mogra.demo_origin
+# In a second terminal
 mogra publish --name portal --origin-port 8080
 mogra network join --help
 mogra stop
