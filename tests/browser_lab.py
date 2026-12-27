@@ -56,11 +56,15 @@ async def main():
                     return
                 host = await reader.readexactly((await reader.readexactly(1))[0])
                 port = int.from_bytes(await reader.readexactly(2), 'big')
-                if host != b"orchid.invalid" or port != 80:
+                if host != b"orchid.test" or port != 80:
+                    writer.write(b"\x05\x05\x00\x01" + bytes(6))
+                    await writer.drain()
                     return
                 writer.write(b"\x05\x00\x00\x01" + bytes(6))
                 req = await reader.readuntil(b"\r\n\r\n")
                 path = req.split()[1]
+                if path == b"/":
+                    print("Fixture received the synthetic hostname through SOCKS5.", flush=True)
                 if path in (b"/pass", b"/fail"):
                     result.put_nowait(path == b"/pass")
                 body = PAGE if path == b"/" else b""
@@ -80,6 +84,10 @@ async def main():
             if os.geteuid() == 0:
                 # Only the disconnected CI fixture provisions namespaces as admin.
                 # Map a non-root identity for both the probe and the browser.
+                # The mapped fixture user has no access to the checkout home.
+                # Stage only the helper beside the temporary gateway.
+                source = cmd.index('/session.py') - 1
+                cmd[source] = shutil.copyfile(cmd[source], str(Path(tmp)/'session.py'))
                 cmd[1:1] = ["--uid", "1000", "--gid", "1000"]
             if Path(firefox).resolve().is_relative_to('/opt'):
                 i = cmd.index('--')
@@ -90,7 +98,7 @@ async def main():
             print('Loopback only. No external UDP or TCP route for IPv4 or IPv6.', flush=True)
             for _ in range(2):
                 proc = await asyncio.create_subprocess_exec(
-                    *cmd, '-headless', 'http://orchid.invalid/')
+                    *cmd, '-headless', 'http://orchid.test/')
                 try:
                     assert await asyncio.wait_for(result.get(), 40), 'Browser exposure check failed'
                 finally:
