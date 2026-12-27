@@ -111,11 +111,12 @@ MaxSessions 0
             return run(PYTHON,'-m','xsiar',*args,*pw,cwd=folder)
         for label in ('owner','visitor','publisher'):
             xsiar('sign-keygen',label)
-        xsiar('keygen','holder','--sign','owner')
+        for holder in ('alice', 'bob'):
+            xsiar('keygen',holder,'--sign','owner')
         room='ip-'+token
         (folder/'route.json').write_text(json.dumps(dict(version=1,listen_port=17650,tor_port=9050,
                                                          relays=relays,sites={})))
-        xsiar('seal','route.json','route.xs3','--sign','owner','--to','holder',
+        xsiar('seal','route.json','route.xs3','--sign','owner','--to','alice','--to','bob',
               '--context','mogra/route/v1/'+room,'--i-understand-no-recovery')
         def cli(ns, role, local, peer, name, other):
             return [*net(ns),PYTHON,'-m','mogra','network',role,'--interface','mgtest',
@@ -124,7 +125,7 @@ MaxSessions 0
         ready(launch('gateway',*cli(gateway,'serve','10.77.0.2','10.77.0.1','publisher','visitor')),
               'IP peer listening')
         visitor=launch('visitor',*cli(client,'join','10.77.0.1','10.77.0.2','visitor','publisher'),
-                       'route.xs3','--trust','owner','--key','holder','--room',room,*pw)
+                       'route.xs3','--trust','owner','--key','alice','--key','bob','--room',room,*pw)
         ready(visitor,'IP link ready')
         run(*net(client),'ping','-c','2','-W','2','10.77.0.2')
         web=folder/'public'
