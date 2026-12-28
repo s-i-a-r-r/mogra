@@ -31,6 +31,7 @@ adb forward tcp:17650 tcp:17650
 adb shell settings put global private_dns_mode off
 adb shell am start -W -n net.xsiar.mogra/.MainActivity
 python3 -u test/device.py || {
+  adb logcat -d -s Vpn:E VpnManagerService:E linker:E | tail -15 || true
   adb logcat -b crash -d -t 60 | grep -E 'FATAL EXCEPTION|net.xsiar.mogra|Caused by|AndroidRuntime: java' || true
   exit 1
 }

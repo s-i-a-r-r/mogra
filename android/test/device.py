@@ -12,7 +12,7 @@ def adb(*args):
 
 
 def find(pattern, tap=False):
-    for _ in range(6):
+    for _ in range(4):
         adb("uiautomator", "dump", "/data/local/tmp/ui.xml")
         root = ET.fromstring(adb("cat", "/data/local/tmp/ui.xml"))
         adb("rm", "-f", "/data/local/tmp/ui.xml")
@@ -94,21 +94,57 @@ find("Start proxy", True)
 find("Upstream unavailable.*")
 print("PASS: lost upstream, stop, unavailable startup")
 
-# Scope applies to a separate test UID. No external service participates.
-find("Coverage.*", True)
-find("One app", True)
-find(".*net.xsiar.fixture", True)
-with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
-    listener.settimeout(38)
-    test = worker.submit(room, listener)
-    find("Start proxy", True)
-    find("OK|Allow", True)
-    find("VPN active")
-    time.sleep(2)
-    adb("am", "start", "-W", "-n", "net.xsiar.fixture/.Probe")
-    find("Marker received")
-    test.result()
-    adb("input", "keyevent", "4")
-    find("Stop proxy", True)
-    find("Stopped")
-print("PASS: per-app VPN, mapped DNS, request and reply, shutdown")
+# System traffic can include Android connectivity probes. Close all extra
+# requests without logging their names or contacting any destination.
+def vpn_room(server):
+    server.settimeout(24)
+    with server.accept()[0] as s:
+        s.settimeout(8)
+        assert exact(s, 3) == b"\x05\x01\x00"
+        s.sendall(b"\x05\x00")
+    deadline = time.monotonic()+45
+    while time.monotonic()<deadline:
+        with server.accept()[0] as s:
+            s.settimeout(5)
+            try:
+                if exact(s, 3) != b"\x05\x01\x00":
+                    continue
+                s.sendall(b"\x05\x00")
+                head = exact(s, 5)
+                if head + exact(s, head[-1]+2) != request:
+                    continue
+                s.sendall(ok)
+                assert exact(s, 6) == marker
+                s.sendall(b"fixture")
+                return
+            except (OSError, EOFError):
+                continue
+    raise AssertionError("No fixture request")
+
+
+def vpn_test(scope, pkg, consent):
+    find("Coverage.*", True)
+    find(scope, True)
+    find(".*"+re.escape(pkg), True)
+    with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
+        test = worker.submit(vpn_room, listener)
+        find("Start proxy", True)
+        if consent:
+            find("OK|Allow", True)
+        find("VPN active")
+        time.sleep(2)
+        adb("am", "force-stop", "net.xsiar.fixture")
+        adb("am", "start", "-W", "-n", "net.xsiar.fixture/.Probe")
+        find("Marker received")
+        test.result()
+        adb("am", "start", "-W", "-f", "0x00020000", "-n", "net.xsiar.mogra/.MainActivity")
+        find("Stop proxy", True)
+        find("Stopped")
+        print("PASS:", scope, "VPN, mapped DNS, request and reply, shutdown")
+
+
+vpn_test("One app", "net.xsiar.fixture", True)
+vpn_test("Browser", "net.xsiar.fixture", False)
+# The emulator uses adb reverse for its upstream, so Settings stands in
+# for a provider app. The independent probe should still be covered.
+vpn_test("System-wide", "com.android.settings", False)

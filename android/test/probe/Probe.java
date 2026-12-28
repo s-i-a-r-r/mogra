@@ -32,7 +32,7 @@ public final class Probe extends Activity {
                 }
                 runOnUiThread(() -> text.setText("Marker received"));
             } catch (Exception e) {
-                runOnUiThread(() -> text.setText("Probe failed "+e.getClass().getSimpleName()));
+                runOnUiThread(() -> text.setText("Probe failed "+e.getClass().getSimpleName()+" step "+e.getStackTrace()[0].getLineNumber()));
             }
         }).start();
     }

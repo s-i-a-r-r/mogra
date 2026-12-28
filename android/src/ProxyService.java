@@ -82,7 +82,14 @@ public final class ProxyService extends android.net.VpnService {
                             vpn.start(new Builder(),bridge,scope,pkg);
                             main.postDelayed(vpn::forget,3000);
                         } catch (Exception | LinkageError failure) {
-                            error = "VPN failed. Check app selection and VPN permission.";
+                            error = "VPN failed at "+(vpn==null ? "library" : vpn.stage)
+                                    +" ("+failure.getClass().getSimpleName()+").";
+                            for (StackTraceElement frame:failure.getStackTrace()) {
+                                if (frame.getClassName().startsWith("net.xsiar.mogra")) {
+                                    error+=" Step "+frame.getLineNumber();
+                                    break;
+                                }
+                            }
                             stopSelf();
                             return;
                         }
