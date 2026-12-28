@@ -44,7 +44,11 @@ jobs:
             sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           fi
           bash android/build.sh
+          before=$(sha256sum android/build/aligned.bin)
           bash android/emulator.sh
+          printf '%s\n' "$before" | sha256sum --check -
+          python3 android/verify_input.py android/build/aligned.bin
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 android/build/aligned.bin
           echo "digest=$(sha256sum android/build/aligned.bin | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -65,7 +69,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: android/sign.sh
+          sparse-checkout: |
+            android/sign.sh
+            android/verify_input.py
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -75,8 +81,10 @@ jobs:
           DIGEST: ${{ needs.prepare.outputs.digest }}
           DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
         run: |
+          set -euo pipefail
           test "$DEVICE_SHA" = "$GITHUB_SHA"
           printf '%s  aligned.bin\n' "$DIGEST" | sha256sum --check -
+          python3 android/verify_input.py aligned.bin
       - name: Sign only with the pinned production certificate
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

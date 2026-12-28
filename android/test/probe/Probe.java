@@ -18,9 +18,22 @@ public final class Probe extends Activity {
         new Thread(() -> {
             try {
                 ConnectivityManager cm = getSystemService(ConnectivityManager.class);
-                NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                Network network = cm.getActiveNetwork();
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
                 if (caps==null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN))
                     throw new IOException("VPN missing");
+                LinkProperties links = cm.getLinkProperties(network);
+                if (links == null) throw new IOException("VPN routes missing");
+                boolean ipv4 = false, ipv6 = false;
+                for (RouteInfo route : links.getRoutes()) {
+                    if (!route.isDefaultRoute()) continue;
+                    InetAddress destination = route.getDestination().getAddress();
+                    ipv4 |= destination instanceof Inet4Address;
+                    ipv6 |= destination instanceof Inet6Address;
+                }
+                if (!ipv4 || !ipv6 || links.getDnsServers().size() != 1 ||
+                        !"198.18.0.2".equals(links.getDnsServers().get(0).getHostAddress()))
+                    throw new IOException("Unexpected VPN routes or DNS");
                 InetAddress address = InetAddress.getByName("marker.invalid");
                 byte[] a = address.getAddress();
                 if (a.length!=4 || a[0]!=100 || (a[1]&192)!=64) throw new IOException("Mapping missing");

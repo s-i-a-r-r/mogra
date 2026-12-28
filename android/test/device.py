@@ -52,8 +52,8 @@ def exact(sock, n):
     return result
 
 
-def room(server):
-    for probe in (True, False):
+def room(server, probe_only=False):
+    for probe in ((True,) if probe_only else (True, False)):
         with server.accept()[0] as s:
             s.settimeout(10)
             assert exact(s, 3) == b"\x05\x01\x00"
@@ -120,6 +120,28 @@ find("Start proxy", True)
 find("Upstream unavailable.*")
 print("PASS: lost upstream, stop, unavailable startup")
 
+# Restart with a fresh listener. The previous password must fail even though
+# the upstream and app addresses have not changed.
+with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
+    listener.settimeout(40)
+    probe = worker.submit(room, listener, True)
+    find("Start proxy", True)
+    find("Listening")
+    probe.result()
+    with client(password, 1):
+        pass
+    find("Show password", True)
+    new_password = find("[A-Za-z0-9_-]{16}").encode()
+    find("Hide password", True)
+    if password == new_password:
+        raise AssertionError("Session credential reused")
+    with client(new_password):
+        pass
+    find("Stop proxy", True)
+    find("Stopped")
+    print("PASS: restart refused old credentials and accepted new credentials")
+
+
 # System traffic can include Android connectivity probes. Close all extra
 # requests without logging their names or contacting any destination.
 def vpn_room(server):
@@ -156,6 +178,22 @@ def vpn_test(scope, pkg, consent):
     find("Coverage.*", True)
     find(scope, True)
     find(".*"+re.escape(pkg), True)
+    if consent:
+        # A refused Android VPN prompt must not even probe the room.
+        with socket.create_server(("127.0.0.1", 17652)) as idle:
+            find("Start proxy", True)
+            find("(?i)Cancel|Deny", True)
+            find("VPN inactive.*")
+            find("Stopped")
+            idle.settimeout(1)
+            try:
+                unexpected, _ = idle.accept()
+            except socket.timeout:
+                pass
+            else:
+                unexpected.close()
+                raise AssertionError("Upstream contacted without VPN permission")
+            print("PASS: VPN consent denied, stopped, no upstream contact")
     with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
         test = worker.submit(vpn_room, listener)
         find("Start proxy", True)
@@ -170,7 +208,7 @@ def vpn_test(scope, pkg, consent):
         adb("am", "start", "-W", "-f", "0x00020000", "-n", "net.xsiar.mogra/.MainActivity")
         find("Stop proxy", True)
         find("Stopped")
-        print("PASS:", scope, "VPN, mapped DNS, verified HTTPS, shutdown")
+        print("PASS:", scope, "VPN, IPv4 and IPv6 default routes, mapped DNS, verified HTTPS, shutdown")
 
 
 vpn_test("One app", "net.xsiar.fixture", True)

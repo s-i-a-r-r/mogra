@@ -12,7 +12,13 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 
 ![Choose coverage, a route and destinations](docs/assets/pocket.svg)
 
-**Distribution requires a permanent signer and physical device checks.** Only install a signed APK listed in GitHub Releases. Earlier test builds use disposable signing keys.
+**Android release status** · [Build and emulator checks](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [All test cases](docs/testing.md#android-checks)
+
+| Build and test | Owner verification | Install |
+| --- | --- | --- |
+| ARM64 and x86-64 package · Android 15 emulator | [Permanent key and backup](docs/production.md#first-android-signing-key) · [Physical ARM64 test](docs/production.md#physical-device-test) | [Signed APK and checksum](https://github.com/s-i-a-r-r/mogra/releases) after approval |
+
+Only install a signed APK listed in GitHub Releases. Unsigned build inputs and disposable emulator copies are for testing. If no stable release is listed, there is no approved APK yet.
 
 **Android 10+ · ARM64 or x86-64.** Start a local Tor SOCKS provider or forward a private Linux room first. Pick a route and coverage, then tap **Start proxy**. Approve Android’s VPN prompt for browser, app or system coverage. Manual SOCKS5 also works with compatible apps.
 
