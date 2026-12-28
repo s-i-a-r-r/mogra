@@ -6,6 +6,23 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 
 ![App selection, local routers, private SSH host and destinations](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/apps.svg)
 
+## Android · MOGRA Pocket
+
+[Get a pilot APK](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Setup and troubleshooting](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Test evidence](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md)
+
+![Choose coverage, a route and destinations](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/pocket.svg)
+
+**Android 10+ · ARM64 or x86-64.** Start a local Tor SOCKS provider or forward a private Linux room first. Pick a route and coverage, then tap **Start proxy**. Approve Android’s VPN prompt for browser, app or system coverage. Manual SOCKS5 also works with compatible apps.
+
+| Mode | Upstream | Important limit |
+| --- | --- | --- |
+| Normal HTTPS | Pocket off | Normal app and OS behavior resumes. |
+| HTTPS + MOGRA | Forwarded room | Public HTTPS only. The room uses Tor. |
+| Tor | Local Tor | HTTPS and v3 onion. |
+| Tor + MOGRA | Forwarded room | Adds native .xsmog through I2P and XSIAR. One Tor path. |
+
+System-wide covers the current Android profile with an explicit upstream-app exclusion. Unsupported traffic such as UDP and literal IP connections can fail. Close affected apps before stopping. Android can restore ordinary networking immediately.
+
 ## Choose your apps
 
 | I want to… | Choose | What changes |
@@ -18,16 +35,16 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 | Host a private site | [`mogra publish`](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) | A reusable address tied to the site's signing identity. |
 | Route selected IP subnets | [Linux IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#optional-ip-pilot) | Two enrolled endpoints, three operator-supplied relays and explicit routes. |
 
-**Coverage stops at the chosen apps.** MOGRA does not install a device-wide VPN, change system DNS or add a global kill switch. Accounts, cookies, timing and browser characteristics can identify you.
+**Coverage depends on the client.** Desktop SOCKS settings affect participating apps. Android VPN modes request routes for the chosen scope. There is no persistent kill switch. Accounts, cookies, timing and browser characteristics can identify you.
 
 ## Platforms
 
 | Platform | What runs here | Verified for this build |
 | --- | --- | --- |
-| Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [39/39 and private network labs](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) |
-| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533) |
-| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726) |
-| Android | [Experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | Device untested. No APK or VPN service. |
+| Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [42/42 and private network labs](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195735) |
+| macOS | Python client with local routers or OpenSSH | [Earlier 6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726) |
+| Android | [Pocket APK](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) and [experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | [Pocket pilot and coverage limits](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452) · Physical phones untested. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md)
 
@@ -131,7 +148,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**39 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
 | Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |
@@ -141,9 +158,10 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 | IP links | 5/5 | IPv4, IPv6, route selection, packet policy and peer identity |
 | Selected apps | 4/4 | Clean proxy settings, program arguments, allowed paths and missing rooms |
 | Native sites | 3/3 | XSIAR exchange, wrong pin and missing route |
+| Tor recovery | 3/3 | Restart budget, stop during backoff and stop during launch |
 | Service | 2/2 | Names, signed profiles, three SSH relays, restart and transport loss |
 
-[View all 39 individual test outcomes](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#individual-tests)
+[View all 42 individual test outcomes](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#individual-tests)
 
 ### Integration results
 
@@ -156,7 +174,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 | Headless Firefox | ✅ Two sessions, synthetic name, cookie separation, WebRTC, WebGL and timezone checks |
 | Network boundaries | ✅ No external IPv4 or IPv6 TCP or UDP route in the disconnected lab |
 | TUN pilot | ✅ Ping, HTTP, UDP echo and disconnect behavior for IPv4 and IPv6 |
-| Automatic startup | ✅ Start, status, stop, restart and stop |
+| Automatic startup | ✅ Start, status, forced Tor exit, replacement SOCKS handshake, stop and restart |
 
 [Evidence and reproduction](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) · [Package checks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#package-checks) · [Open risks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#unverified-areas)
 

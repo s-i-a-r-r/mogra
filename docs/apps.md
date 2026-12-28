@@ -8,13 +8,14 @@
 
 ## Platform setup
 
-Use Python 3.11 or newer. The commands below start in a checkout of [MOGRA](https://github.com/s-i-a-r-r/mogra). Each desktop example installs into a dedicated environment.
+For the [Android APK](android.md), choose a local provider or forwarded room. For the command line, use Python 3.11 or newer. The commands below start in a checkout of [MOGRA](https://github.com/s-i-a-r-r/mogra). Each desktop example installs into a dedicated environment.
 
 | System | Install from source | Check |
 | --- | --- | --- |
 | Linux | `python3 -m venv .venv` then `.venv/bin/python -m pip install .` | `.venv/bin/mogra connect --help` |
 | macOS | `python3 -m venv .venv` then `.venv/bin/python -m pip install .` | `.venv/bin/mogra-client --help` |
 | Windows PowerShell | `py -3.12 -m venv .venv` then `.\.venv\Scripts\python.exe -m pip install .` | `.\.venv\Scripts\mogra-client.exe --help` |
+| Android / Pocket | [Pilot APK and VPN scopes](android.md) | Choose a route and tap **Start proxy** |
 | Android / Termux | Experimental source mode below | `python -m mogra.client --help` |
 
 On Linux and macOS, activate with `. .venv/bin/activate`. In PowerShell use the executable path above in place of `mogra-client`. Use `curl.exe` for curl examples. The desktop commands use the same portable client.

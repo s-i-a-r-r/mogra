@@ -1,5 +1,11 @@
 # MOGRA changes
 
+## Android pilot 01 and Linux recovery · source builds
+
+- [MOGRA Pocket](docs/android.md) adds app, browser and system VPN scopes plus manual SOCKS. The APK needs an existing local Tor provider or forwarded room.
+- A running Linux automatic room can replace an exited Tor process after 1, 3 and 9 seconds, up to three replacements per room lifetime. Existing streams can break. Explicit stop cancels recovery.
+- [Test results](docs/testing.md) cover 42 Python methods. The Android emulator uses separate fixtures.
+
 ## 0.3.0a4 · Alpha
 
 - Run a selected Linux program with `mogra app` in a temporary loopback-only namespace.

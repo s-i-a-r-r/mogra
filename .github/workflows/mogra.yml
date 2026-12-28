@@ -1,14 +1,18 @@
 name: MOGRA service
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: service-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   relay-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install the service in an isolated environment
@@ -40,7 +44,7 @@ jobs:
         id: onion
         env:
           CHUTNEY_TOR_SANDBOX: "0"
-          CHUTNEY_START_TIME: "120"
+          CHUTNEY_START_TIME: "210"
         run: |
           sudo systemctl mask tor.service tor@default.service
           sudo apt-get update -qq
@@ -108,6 +112,7 @@ jobs:
             export PATH="/tmp/mogra-auto/bin:$PATH"
             mogra start
             mogra status
+            python tests/router_recovery.py
             mogra stop
             mogra start
             mogra stop
@@ -130,7 +135,7 @@ jobs:
 
           | Check | Outcome |
           | --- | --- |
-          | Start, status, stop and restart | ${{ steps.restart.outcome }} |
+          | Start, status, forced Tor exit, recovery, stop and restart | ${{ steps.restart.outcome }} |
           | Native .xsmog · isolated I2P fetch | ${{ steps.native.outcome }} |
           TABLE
   browser:
@@ -170,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-26]
+        os: [ubuntu-24.04, windows-2025, macos-26-intel]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

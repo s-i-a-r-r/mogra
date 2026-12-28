@@ -26,6 +26,8 @@ def port_number():
 
 
 async def stop_process(process):
+    if process.returncode is not None:
+        return
     with contextlib.suppress(ProcessLookupError):
         os.killpg(process.pid, signal.SIGTERM)
     try:
@@ -34,6 +36,46 @@ async def stop_process(process):
         with contextlib.suppress(ProcessLookupError):
             os.killpg(process.pid, signal.SIGKILL)
         await process.wait()
+
+
+class ManagedTor:
+    """Keep the room bound across transient Tor exits, with a finite restart budget."""
+
+    def __init__(self, child, spawn, stopping, delays=(1, 3, 9)):
+        self.child = child
+        self.spawn = spawn
+        self.stopping = stopping
+        self.delays = delays
+        self.pending = None
+
+    @property
+    def returncode(self):
+        return self.child.returncode
+
+    async def wait(self):
+        for delay in self.delays:
+            await self.child.wait()
+            try:
+                await asyncio.wait_for(self.stopping.wait(), delay)
+            except TimeoutError:
+                pass
+            if self.stopping.is_set():
+                return self.returncode
+            # A concurrent stop must still collect a newly created child.
+            self.pending = asyncio.create_task(self.spawn())
+            try:
+                self.child = await asyncio.shield(self.pending)
+            except OSError:
+                self.pending = None
+                return self.returncode
+            self.pending = None
+        return await self.child.wait()
+
+    async def close(self):
+        if self.pending:
+            with contextlib.suppress(OSError):
+                self.child = await self.pending
+        await stop_process(self.child)
 
 
 @contextlib.asynccontextmanager
@@ -74,13 +116,22 @@ async def routers(room, directory, stopping):
     )
     async with contextlib.AsyncExitStack() as stack:
         children = []
-        for cmd in commands:
-            child = await asyncio.create_subprocess_exec(
+        async def launch(cmd):
+            return await asyncio.create_subprocess_exec(
                 *cmd, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL, start_new_session=True,
                 env={"PATH": os.defpath, "HOME": str(Path.home()), "LC_ALL": "C"})
-            stack.push_async_callback(stop_process, child)
-            children.append(child)
+
+        async def restart_tor():
+            # Only this room's reaped process owned the old socket.
+            (directory / "tor").unlink(missing_ok=True)
+            return await launch(commands[0])
+
+        tor_process = ManagedTor(await launch(commands[0]), restart_tor, stopping)
+        stack.push_async_callback(tor_process.close)
+        i2p_process = await launch(commands[1])
+        stack.push_async_callback(stop_process, i2p_process)
+        children.extend([tor_process, i2p_process])
         async with asyncio.timeout(35):
             while True:
                 check(not stopping.is_set(), "Startup interrupted")

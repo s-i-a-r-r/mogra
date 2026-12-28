@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 412" width="1040" height="412" role="img" aria-labelledby="title desc">
+<title id="title">MOGRA Pocket on Android</title>
+<desc id="desc">Choose a browser, one app or the Android profile. Local Tor handles HTTPS and onion services. A forwarded room adds native sites and an HTTPS-only option. Normal mode stops Pocket.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".45"><stop stop-color="#071b22"/><stop offset="1" stop-color="#123b40"/></linearGradient>
+  <path id="petal" d="M0,-2Q-18,-18 0,-30Q18,-18 0,-2" fill="#78e3c6"/>
+</defs>
+<rect width="1040" height="412" rx="26" fill="url(#bg)"/>
+<g transform="translate(62 57)"><use href="#petal"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(270)"/><circle r="6" fill="#ffcc7d"/></g>
+<g font-family="system-ui,sans-serif" fill="#f3faf7">
+<text x="112" y="66" font-weight="700" font-size="33">MOGRA Pocket</text>
+<text x="992" y="61" text-anchor="end" font-size="17" fill="#78e3c6" letter-spacing="3">ANDROID   /   PILOT 01</text>
+<path d="M40 100H1000" stroke="#396063"/>
+<g font-size="16" font-weight="bold" fill="#78e3c6" letter-spacing="2"><text x="42" y="139">01   COVERAGE</text><text x="363" y="139">02   ROUTE</text><text x="683" y="139">03   DESTINATIONS</text></g>
+<g stroke="#4f8281" stroke-width="2" fill="none"><path d="M256 244H314V185H356M314 244H356M314 244V303H356M618 185H665M618 244H665M618 303H665"/></g>
+<rect x="40" y="162" width="216" height="163" rx="18" fill="#12393f" stroke="#4f8281"/>
+<g font-size="21">
+<text x="65" y="202">Browser</text><text x="65" y="252">One app</text><text x="65" y="302">System-wide*</text>
+<g fill="#78e3c6"><rect x="356" y="162" width="262" height="46" rx="13"/><rect x="356" y="221" width="262" height="46" rx="13"/><rect x="356" y="280" width="262" height="46" rx="13"/></g>
+<g font-weight="bold" fill="#09282c"><text x="380" y="192">HTTPS + MOGRA</text><text x="380" y="251">Tor</text><text x="380" y="310">Tor + MOGRA</text></g>
+<text x="683" y="192">HTTPS via room</text><text x="683" y="251">HTTPS · onion</text><text x="683" y="310">HTTPS · onion · xsmog</text>
+</g>
+<text x="42" y="377" font-size="18" fill="#ffcc7d">Normal HTTPS = off</text>
+<text x="995" y="377" font-size="17" text-anchor="end" fill="#c2d7d5">*Excludes the upstream app. VPN scope applies to the current profile.</text>
+</g></svg>

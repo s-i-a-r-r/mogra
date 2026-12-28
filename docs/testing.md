@@ -1,26 +1,27 @@
 # MOGRA test results
 
-**0.3.0a4 · [Code under test][run] · 39 distinct methods**
+**0.3.0a4 · [Code under test][run] · 42 distinct methods**
 [Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas)
 
 | Target | Method results | Evidence |
 | --- | ---: | --- |
-| Linux loopback and disposable SSH relays | ✅ 39/39 | [Relay job][relay] |
-| Linux with private Tor | ✅ 39/39 | [Same job, second run][relay] |
+| Linux loopback and disposable SSH relays | ✅ 42/42 | [Relay job][relay] |
+| Linux with private Tor | ✅ 42/42 | [Same job, second run][relay] |
 | Linux portable client | ✅ 6/6 | [Linux job][linux] |
 | Windows portable client | ✅ 6/6 | [Windows job][win] |
-| macOS portable client | ✅ 6/6 | [macOS job][mac] |
+| macOS portable client | Earlier 6/6 | [macOS job][mac] |
+| [Android APK](android.md) | Separate lab | [Pocket workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) |
 | Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
-The six client methods are part of the 39. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. Only Linux runs live private routing engines.
+The six client methods are part of the 42. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. The private Tor and I2P labs run on Linux. The Android tests use a loopback fixture.
 
-**How to read the evidence.** A pass applies to the stated fixture and version. The [earlier Linux run](https://github.com/s-i-a-r-r/mogra/actions/runs/52165418703/attempts/1) timed out fetching an onion fixture. A repeat passed. The new fixture allows 25 seconds for each real Tor request within its bounded startup loop. The exact response is still required. A [later parallel run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225321319/job/161500487850) also timed out. The workflow now waits for each Chutney phase to bootstrap. Reliability remains under observation.
+**How to read the evidence.** A pass applies to the stated fixture and version. The [earlier Linux run](https://github.com/s-i-a-r-r/mogra/actions/runs/52165418703/attempts/1) timed out fetching an onion fixture. A repeat passed. The new fixture allows 25 seconds for each real Tor request within its bounded startup loop. The exact response is still required. A [later parallel run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225321319/job/161500487850) also timed out. The workflow gives each Chutney bootstrap phase up to 210 seconds. This adjusts only the lab setup deadline. An independent [managed Tor test](../tests/router_recovery.py) forced the dedicated test process to exit in a disconnected namespace and observed another SOCKS handshake [after replacement][automatic]. Reliability remains under observation.
 
 For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) and select a run. The Linux summary includes individual outcomes and integration tables. Empty suites and skipped tests fail the Linux suite step.
 
 ## Individual tests
 
-[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service) · [Selected apps](#selected-apps) · [Portable client](#portable-client)
+[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service) · [Selected apps](#selected-apps) · [Portable client](#portable-client) · [Recovery](#managed-tor-recovery)
 
 ### Browser
 
@@ -110,6 +111,14 @@ For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/action
 | 38 | `test_router_loss` | Return a failure when the local Tor listener disappears. | ✅ Pass |
 | 39 | `test_doctor` | Accept a valid SOCKS greeting without opening a route and reject the wrong reply. | ✅ Pass |
 
+### Managed Tor recovery
+
+| # | Test | Expected behavior | Result |
+| --- | --- | --- | --- |
+| 40 | `test_bounded_recovery` | Stop after exhausting the restart budget. | ✅ Pass |
+| 41 | `test_stop_during_backoff` | Cancel a delayed restart immediately on stop. | ✅ Pass |
+| 42 | `test_stop_during_spawn` | Collect a replacement created while shutdown is in progress. | ✅ Pass |
+
 ## Integration checks
 
 | Environment | What GitHub verified | Evidence |
@@ -122,7 +131,7 @@ For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/action
 | Linux TUN · IPv6 | Repeat with IPv6 addresses and an IPv6 route. | [✅ Relay job][relay] |
 | Tor · signed profile | Fetch the private v3 origin by its onion name and a profile-scoped alias. | [✅ Tor job][relay] |
 | Tor · automatic and portable | Fetch and compare an 80-byte page via a private Tor client. [Script](../tests/automatic_onion.py) | [✅ Tor job][relay] |
-| Automatic room | Start, check status, stop, restart and stop with no supplied keys or profile. | [✅ Automatic job][automatic] |
+| Automatic room | Start, check status, replace a terminated Tor process, check the socket, stop and restart. | [✅ Automatic job][automatic] |
 | Native .xsmog | Retrieve the expected 36 kB page through separate routers on an isolated seven-router I2P network. [Script](../tests/i2p_network.py) | [✅ Automatic job][automatic] |
 | Browser network | Check loopback only, no host resolver path, and no external IPv4 or IPv6 TCP or UDP route on ports 53 and 443. [Script](../tests/browser_lab.py) | [✅ Browser job][browser] |
 | Headless Firefox | Two launches sent the synthetic hostname through SOCKS. The page checked for a previous cookie, WebRTC, WebGL and a zero timezone offset. | [✅ Browser job][browser] |
@@ -130,6 +139,24 @@ For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/action
 **Why UDP appears twice.** Browser isolation blocks direct external UDP. The separate IP pilot deliberately carries UDP inside an enrolled route. Neither test measures unrelated device traffic.
 
 Firefox logged graphics and nested sandbox warnings. The headless checks used an administrator-provisioned test namespace with a non-root browser identity. They do not establish desktop compatibility or prove that browser fingerprints are indistinguishable.
+
+## Android checks
+
+**[Passed on the Android 15 x86-64 emulator](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines.
+
+[Android test workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Test program](../android/test/device.py) · [Install and debug](android.md)
+
+| Check | Required result |
+| --- | --- |
+| JVM | Two sessions get distinct credentials. The mock Tor endpoint receives a domain name. Plaintext fails on the public route. |
+| Packaging | DEX defines the VPN adapter. APK signature and alignment verify. Both 64-bit libraries are present. |
+| Manual SOCKS | The emulator accepts the session password, refuses incorrect credentials, UDP, literal IPs and port 80, and transfers the synthetic marker. |
+| Upstream loss | The next request fails. Stop returns to idle. An unavailable port cannot start a new session. |
+| One app | A separate test UID obtains a synthetic DNS mapping, opens TCP through the VPN and receives the mock room's reply. |
+| Browser | A test HTTPS handler selected in the browser picker repeats the exchange. This does not exercise a full browser. |
+| System-wide | The test UID repeats the exchange while Settings stands in for the excluded upstream app. This does not verify all system traffic. |
+
+The first emulator run that reached VPN consent [caught a missing class](https://github.com/s-i-a-r-r/mogra/actions/runs/52270981639/job/161647652442). The build now includes the native adapter’s Java package and inspects class definitions before signing. The emulator uses a six-byte TLS prefix fixture. It does not perform a real HTTPS handshake. Android test results appear separately from the 42 Python methods.
 
 ## Package checks
 
@@ -142,7 +169,7 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 | Match the requested version to project metadata | [✅ Passed][build] |
 | Build wheel and source archive, run strict Twine checks on both | [✅ Passed][build] |
 | Install the wheel, run pip dependency checks and verify the Unix manual | [✅ Passed][build] |
-| Run the installed suite outside the source tree | [✅ 29/29][build] |
+| Run the installed suite outside the source tree | [✅ 29/29 in the earlier build][build] |
 | Store the distributions as GitHub Actions artifacts | [✅ Passed][build] |
 | Publish on PyPI | [🔴 Upload blocked][publish] · No matching Trusted Publisher in this run |
 
@@ -152,6 +179,7 @@ Publishing is a separate operation. See [release workflow history](https://githu
 
 | Area | What remains open |
 | --- | --- |
+| Android | Physical phones, vendor background restrictions, route transitions, real Tor provider and SSH room on a phone, independent packet capture |
 | Desktop and tracking | Graphical Wayland sessions, redirects, third-party resources and browser recognition across sites |
 | Network | Packet captures at startup and shutdown, DNS outside the fixtures, real circuit reuse, public exits and timing correlation |
 | Host and failure recovery | Other local users, crash dumps, sleep, network changes, sustained overload and an actual full disk |
@@ -165,18 +193,18 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 | --- | --- |
 | Browser configuration | `python -m unittest discover -v -s tests -p test_browser.py` |
 | Privacy regressions | `python -m unittest discover -v -s tests -p test_privacy.py` |
-| All seven test modules | `python -m unittest discover -v -s tests` |
+| All eight test modules | `python -m unittest discover -v -s tests` |
 | Linux integrations | [Service workflow](../.github/workflows/mogra.yml) |
 | Package verification | [Release workflow](../.github/workflows/publish.yml) · Running this workflow also attempts publication. |
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153522
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153580
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153735
-[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153147
-[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195285
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195714
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195643
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195601
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195735
 [mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744
