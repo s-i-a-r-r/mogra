@@ -1,0 +1,89 @@
+package net.xsiar.mogra;
+
+import android.app.*;
+import android.content.Intent;
+import android.os.*;
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.*;
+
+public final class ProxyService extends Service {
+    static volatile Bridge current;
+    static volatile boolean starting;
+    static volatile String error = "";
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile boolean destroyed;
+    private volatile Socket probe;
+    private final Runnable monitor = new Runnable() {
+        public void run() {
+            if (current != null && current.closed) {
+                error = "Listener closed. Start again.";
+                stopSelf();
+            } else if (!destroyed) main.postDelayed(this,1000);
+        }
+    };
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public int onStartCommand(Intent intent, int flags, int id) {
+        if (intent == null || "stop".equals(intent.getAction())) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (current != null || starting) return START_NOT_STICKY;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("proxy", "Local proxy", NotificationManager.IMPORTANCE_LOW));
+        PendingIntent stop = PendingIntent.getService(this, 1,
+                new Intent(this, ProxyService.class).setAction("stop"), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = PendingIntent.getActivity(this, 2,
+                new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        startForeground(1, new Notification.Builder(this,"proxy").setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setContentTitle("MOGRA Pocket").setContentText("Local proxy session • tap to manage")
+                .setContentIntent(open).setOngoing(true)
+                .addAction(new Notification.Action.Builder(null,"Stop",stop).build()).build());
+        starting = true;
+        error = "";
+        boolean tor = intent.getBooleanExtra("tor", true);
+        int port = intent.getIntExtra("port",0);
+        worker.execute(() -> {
+            try {
+                try (Socket s = new Socket(Proxy.NO_PROXY)) {
+                    probe = s;
+                    if (destroyed) return;
+                    s.connect(new InetSocketAddress(Bridge.LOOP,port), 3500);
+                    s.setSoTimeout(4000);
+                    s.getOutputStream().write(new byte[]{5,1,(byte)(tor ? 2 : 0)});
+                    Bridge.require(new DataInputStream(s.getInputStream()).readUnsignedShort()==(tor ? 0x502 : 0x500));
+                }
+                Bridge bridge = new Bridge(tor,port);
+                main.post(() -> {
+                    if (destroyed) { bridge.close(); return; }
+                    current = bridge;
+                    bridge.start();
+                    starting = false;
+                    main.post(monitor);
+                });
+            } catch (IOException | IllegalArgumentException e) {
+                main.post(() -> {
+                    if (destroyed) return;
+                    error = e instanceof BindException ? "Port 17650 is busy. Stop the other proxy."
+                        : "Upstream unavailable. Check the mode and SOCKS port.";
+                    stopSelf();
+                });
+            }
+        });
+        return START_NOT_STICKY;
+    }
+
+    @Override public void onDestroy() {
+        destroyed = true;
+        main.removeCallbacks(monitor);
+        if (probe != null) Bridge.drop(probe);
+        worker.shutdownNow();
+        if (current != null) current.close();
+        current = null;
+        starting = false;
+        super.onDestroy();
+    }
+}

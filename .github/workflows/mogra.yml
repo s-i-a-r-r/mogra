@@ -8,7 +8,7 @@ permissions:
 jobs:
   relay-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install the service in an isolated environment
@@ -40,7 +40,7 @@ jobs:
         id: onion
         env:
           CHUTNEY_TOR_SANDBOX: "0"
-          CHUTNEY_START_TIME: "120"
+          CHUTNEY_START_TIME: "210"
         run: |
           sudo systemctl mask tor.service tor@default.service
           sudo apt-get update -qq

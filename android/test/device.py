@@ -1,0 +1,94 @@
+"""Exercise a disposable emulator against a loopback room fixture. Never print secrets."""
+import concurrent.futures
+import re
+import socket
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+
+def adb(*args):
+    return subprocess.check_output(["adb", "shell", *map(str, args)], timeout=20)
+
+
+def find(pattern, tap=False):
+    for _ in range(6):
+        adb("uiautomator", "dump", "/data/local/tmp/ui.xml")
+        root = ET.fromstring(adb("cat", "/data/local/tmp/ui.xml"))
+        adb("rm", "-f", "/data/local/tmp/ui.xml")
+        for item in root.iter("node"):
+            value = item.get("text", "")
+            if re.fullmatch(pattern, value):
+                if tap:
+                    x, y, u, v = map(int, re.findall(r"\d+", item.get("bounds")))
+                    adb("input", "tap", (x+u)//2, (y+v)//2)
+                return value
+        time.sleep(.5)
+    raise AssertionError("Missing UI state: " + pattern)
+
+
+def exact(sock, n):
+    result = b""
+    while len(result) < n:
+        data = sock.recv(n-len(result))
+        if not data:
+            raise EOFError
+        result += data
+    return result
+
+
+def room(server):
+    for probe in (True, False):
+        with server.accept()[0] as s:
+            s.settimeout(10)
+            assert exact(s, 3) == b"\x05\x01\x00"
+            s.sendall(b"\x05\x00")
+            if not probe:
+                assert exact(s, len(request)) == request
+                s.sendall(ok)
+                assert exact(s, 6) == marker
+                s.sendall(b"fixture")
+
+
+def client(password, expected=0):
+    s = socket.create_connection(("127.0.0.1", 17650), timeout=6)
+    s.sendall(b"\x05\x01\x02")
+    assert exact(s, 2) == b"\x05\x02"
+    s.sendall(b"\x01\x05mogra" + bytes([len(password)]) + password)
+    assert exact(s, 2) == bytes([1, expected])
+    return s
+
+
+request = b"\x05\x01\x00\x03\x0emarker.invalid\x01\xbb"
+ok = b"\x05\x00\x00\x01" + bytes(6)
+marker = b"\x16\x03\x01\x00\x01\x01"  # prefix fixture only
+with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
+    listener.settimeout(55)
+    test = worker.submit(room, listener)
+    find("MOGRA room", True)
+    find("Start proxy", True)
+    find("Listening")
+    find("Show password", True)
+    password = find("[A-Za-z0-9_-]{16}").encode()
+    find("Hide password", True)
+    with client(b"invalid", 1):
+        pass
+    for bad in (b"\x05\x03\x00\x03", b"\x05\x01\x00\x01", b"\x05\x01\x00\x04", request[:-2]+b"\x00P"):
+        with client(password) as s:
+            s.sendall(bad)
+            assert exact(s, 10)[1] != 0
+    with client(password) as s:
+        s.sendall(request)
+        assert exact(s, 10) == ok
+        s.sendall(marker)
+        assert exact(s, 7) == b"fixture"
+    test.result()
+    print("PASS: app install, login, UDP/IP/HTTP refusal, room request and response")
+with client(password) as s:
+    s.sendall(request)
+    assert exact(s, 10)[1] != 0
+find("Stop proxy", True)
+find("Stopped")
+find("Start proxy", True)
+find("Upstream unavailable.*")
+print("PASS: lost upstream, stop, unavailable startup")
