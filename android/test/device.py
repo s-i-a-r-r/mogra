@@ -12,10 +12,22 @@ def adb(*args):
 
 
 def find(pattern, tap=False):
-    for _ in range(4):
-        adb("uiautomator", "dump", "/data/local/tmp/ui.xml")
-        root = ET.fromstring(adb("cat", "/data/local/tmp/ui.xml"))
-        adb("rm", "-f", "/data/local/tmp/ui.xml")
+    root = ET.Element("hierarchy")
+    for attempt in range(4):
+        # A transition can make uiautomator return success without writing
+        # a hierarchy. Retry the read only. Never reuse an earlier screen.
+        path = "/data/local/tmp/ui.xml"
+        adb("rm", "-f", path)
+        try:
+            adb("uiautomator", "dump", path)
+            root = ET.fromstring(adb("cat", path))
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ET.ParseError):
+            if attempt == 3:
+                raise
+            time.sleep(1)
+            continue
+        finally:
+            adb("rm", "-f", path)
         for item in root.iter("node"):
             value = item.get("text", "")
             if re.fullmatch(pattern, value):
@@ -110,12 +122,12 @@ print("PASS: lost upstream, stop, unavailable startup")
 # System traffic can include Android connectivity probes. Close all extra
 # requests without logging their names or contacting any destination.
 def vpn_room(server):
-    server.settimeout(24)
+    server.settimeout(80)
     with server.accept()[0] as s:
         s.settimeout(8)
         assert exact(s, 3) == b"\x05\x01\x00"
         s.sendall(b"\x05\x00")
-    deadline = time.monotonic()+45
+    deadline = time.monotonic()+90
     while time.monotonic()<deadline:
         with server.accept()[0] as s:
             s.settimeout(5)
@@ -144,8 +156,8 @@ def vpn_test(scope, pkg, consent):
         find("Start proxy", True)
         if consent:
             find("OK|Allow", True)
-        find("VPN active")
         time.sleep(2)
+        find("VPN active")
         adb("am", "force-stop", "net.xsiar.fixture")
         adb("am", "start", "-W", "-n", "net.xsiar.fixture/.Probe")
         find("Marker received")

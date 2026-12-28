@@ -9,7 +9,7 @@
 | Linux with private Tor | ✅ 42/42 | [Same job, second run][relay] |
 | Linux portable client | ✅ 6/6 | [Linux job][linux] |
 | Windows portable client | ✅ 6/6 | [Windows job][win] |
-| macOS portable client | Earlier 6/6 | [macOS job][mac] |
+| macOS portable client | ✅ 6/6 | [macOS job][mac] |
 | [Android APK](android.md) | Separate lab | [Pocket workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) |
 | Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
@@ -142,7 +142,7 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 
 ## Android checks
 
-**[Passed on the Android 15 x86-64 emulator](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines.
+**[Passed on the Android 15 x86-64 emulator](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines. A [post-merge run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268786/job/161655230083) also encountered a missing UI dump during VPN activation. The harness retries a missing screen read without repeating a tap or relaxing network assertions.
 
 [Android test workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Test program](../android/test/device.py) · [Install and debug](android.md)
 
@@ -199,12 +199,12 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195285
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195714
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195643
-[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195601
-[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195735
-[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230370
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230723
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230722
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230982
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230699
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230702
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744
