@@ -126,7 +126,10 @@ async def proxy_loop(profile, directory, admin, stopping, processes, sam_port, s
             if command == b"sam\n" and sam_port:
                 writer.write(f"{sam_port}\n".encode())
             else:
-                writer.write((status + "\n").encode() if command == b"status\n" else b"Unknown command\n")
+                detail = status
+                if sam_port and (processes[0].returncode is not None or not (directory / "tor").is_socket()):
+                    detail += " [Tor recovering]"
+                writer.write((detail + "\n").encode() if command == b"status\n" else b"Unknown command\n")
             await writer.drain()
         except (OSError, ValueError, TimeoutError):
             pass
