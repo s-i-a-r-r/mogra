@@ -11,9 +11,12 @@ javac --release 8 -d "$work/test" src/Bridge.java test/BridgeTest.java
 java -cp "$work/test" net.xsiar.mogra.BridgeTest
 "$bt/aapt2" compile --dir res -o "$work/res.zip"
 "$bt/aapt2" link -I "$jar" --manifest AndroidManifest.xml --java "$work/gen" -o "$work/app.apk" "$work/res.zip"
+bash native.sh "$work"
+
 javac -encoding UTF-8 --release 8 -classpath "$jar" -d "$work/classes" src/*.java "$work/gen/net/xsiar/mogra/R.java"
-"$bt/d8" --min-api 26 --lib "$jar" --output "$work/dex" "$work"/classes/net/xsiar/mogra/*.class
+"$bt/d8" --min-api 29 --lib "$jar" --output "$work/dex" "$work"/classes/net/xsiar/mogra/*.class
 zip -q -X -j "$work/app.apk" "$work/dex/classes.dex"
+(cd "$work" && zip -q -X -r app.apk lib assets)
 "$bt/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
 export PILOT_PASSWORD=$(openssl rand -hex 24)
 keytool -genkeypair -keystore "$work/pilot.p12" -alias pilot -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=MOGRA disposable pilot" -storepass:env PILOT_PASSWORD

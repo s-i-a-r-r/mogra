@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 cd "$(dirname "$0")"
 image='system-images;android-35;google_apis;x86_64'
 sudo chown "$USER" /dev/kvm

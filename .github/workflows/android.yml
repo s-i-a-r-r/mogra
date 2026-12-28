@@ -19,7 +19,7 @@ jobs:
       - name: Test bridge and verify signed pilot APK
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/d8" ]]; then
             sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           fi
