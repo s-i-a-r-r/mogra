@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.3.0a3"
+version = "0.3.0a4"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
-description = "Linux SOCKS5 proxy for HTTPS and onion sites over Tor and XSIAR-authenticated .xsmog sites over I2P"
+description = "SOCKS5 client and Linux service for Tor HTTPS, onion services and XSIAR-authenticated .xsmog sites over I2P"
 readme = "PYPI.md"
 license = "Apache-2.0"
 
@@ -21,6 +21,7 @@ Issues = "https://github.com/s-i-a-r-r/mogra/issues"
 
 [project.scripts]
 mogra = "mogra.__main__:main"
+mogra-client = "mogra.client:main"
 
 [tool.setuptools]
 packages = ["mogra"]

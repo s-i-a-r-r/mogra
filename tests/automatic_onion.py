@@ -6,6 +6,7 @@ from pathlib import Path
 import secrets
 
 from mogra.proxy import relay
+from mogra.client import listener
 
 
 async def main():
@@ -21,7 +22,7 @@ async def main():
 
     service = await asyncio.start_server(origin, "127.0.0.1", 4748)
     proxy = await asyncio.start_server(accept, "127.0.0.1", 0)
-    async with service, proxy:
+    async def fetch(proxy):
         port = proxy.sockets[0].getsockname()[1]
         p = await asyncio.create_subprocess_exec(
             "curl", "-fsS", "--retry", "2", "--max-time", "25", "--noproxy", "", "--proxy",
@@ -30,7 +31,11 @@ async def main():
         actual, _ = await p.communicate()
         if p.returncode or actual != body:
             raise RuntimeError("Automatic onion fetch failed")
-        print("Automatic mode fetched a page over real Tor.")
+
+    async with service, proxy, listener(int(os.environ["MOGRA_TEST_TOR_PORT"]), None, 0) as portable:
+        await fetch(proxy)
+        await fetch(portable)
+        print("Automatic and portable modes fetched the expected page over private Tor.")
 
 
 asyncio.run(main())

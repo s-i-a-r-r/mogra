@@ -60,6 +60,12 @@ async def forward(client, reply):
         reply.close()
 
 
+def application_env(port):
+    env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
+    env["ALL_PROXY"] = env["all_proxy"] = f"socks5h://127.0.0.1:{port}"
+    return env
+
+
 async def main(firefox, *options):
     check_network()
     os.umask(0o077)
@@ -67,7 +73,12 @@ async def main(firefox, *options):
     folder = Path.home() / "profile"
     folder.mkdir(mode=0o700)
     async with await asyncio.start_server(forward, "127.0.0.1", 0) as gateway:
-        profile(folder, gateway.sockets[0].getsockname()[1])
+        port = gateway.sockets[0].getsockname()[1]
+        if firefox == "--app":
+            app = await asyncio.create_subprocess_exec(*options, env=application_env(port))
+            code = await app.wait()
+            return code if code >= 0 else 128 - code
+        profile(folder, port)
         process = await asyncio.create_subprocess_exec(
             firefox, "-no-remote", "-profile", str(folder), *(options or ["about:blank"]))
         return await process.wait()

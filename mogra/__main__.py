@@ -107,16 +107,26 @@ def main(argv=None):
             sub.add_argument("--factor-file", type=Path)
     browse = ops.add_parser("browser", help="Open an isolated, temporary Firefox session on Wayland")
     browse.add_argument("--room", default="default")
+    app = ops.add_parser("app", help="Run a program in a loopback-only Linux namespace")
+    app.add_argument("--room", default="default")
+    app.add_argument("--wayland", action="store_true", help="Share the Wayland display with this program")
+    app.add_argument("program", nargs=argparse.REMAINDER)
     pub = ops.add_parser("publish", help="Publish a local web server at a persistent native address")
     pub.add_argument("--room", default="default")
     pub.add_argument("--name", default="site")
     pub.add_argument("--origin-port", type=int, required=True)
     pub.add_argument("--site-port", type=int, default=80)
     ops.add_parser("check-profile").add_argument("json", type=Path)
-    from . import iplink
-    iplink.arguments(ops)
+    from . import client
+    client.arguments(ops.add_parser("connect", help="Connect via local routers or your own Linux room"))
+    if sys.platform.startswith("linux") and args[:1] != ["connect"]:
+        from . import iplink
+        iplink.arguments(ops)
     parsed = p.parse_args(args)
     try:
+        if parsed.op == "connect":
+            return client.run(parsed)
+        check(sys.platform.startswith("linux"), "Use mogra connect on this platform")
         if parsed.op == "network":
             iplink.run(parsed)
             return 0
@@ -125,6 +135,10 @@ def main(argv=None):
             print("Profile format valid")
             return 0
         state = room_path(parsed.room)
+        if parsed.op == "app":
+            from . import browser
+
+            return browser.launch_app(state, parsed.program, parsed.wayland)
         if parsed.op == "browser":
             from . import browser
 

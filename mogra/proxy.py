@@ -46,7 +46,8 @@ async def copy(reader, writer):
         await writer.drain()
 
 
-async def relay(client, reply, directory, sites, tor_token, sam_port=None):
+async def relay(client, reply, directory, sites, tor_token, sam_port=None, *, tor_port=None):
+    automatic = sam_port is not None or tor_port is not None
     remote = None
     tunnel = contextlib.AsyncExitStack()
     native_channel = None
@@ -74,9 +75,11 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
             port = await client.readexactly(2)
             if port == bytes(2):
                 raise ValueError("Invalid port")
-        async with asyncio.timeout(180 if sam_port else 25):
+        async with asyncio.timeout(180 if automatic else 25):
             host = name(raw_dest[1:].decode("ascii")) if kind == 3 else ""
-            if sam_port and (host == "xsmog" or host.endswith(".xsmog")):
+            if automatic and (host == "xsmog" or host.endswith(".xsmog")):
+                if sam_port is None:
+                    raise ValueError("Native sites require SAM")
                 from . import native, sam
 
                 _, locator = native.site_parts(host)
@@ -85,12 +88,15 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
                 result = 0
             else:
                 backend, dest = route(kind, raw_dest, sites)
-                if sam_port:
+                if automatic:
                     require_tls = backend == "web"
                     if require_tls and port != b"\x01\xbb":
                         raise ValueError("Use HTTPS on port 443 for a public site")
                     backend = "tor"
-                upstream, remote = await asyncio.open_unix_connection(directory / backend)
+                if tor_port is None:
+                    upstream, remote = await asyncio.open_unix_connection(directory / backend)
+                else:
+                    upstream, remote = await asyncio.open_connection("127.0.0.1", tor_port)
                 method = 2 if backend == "tor" else 0
                 remote.write(bytes([5, 1, method]))
                 await remote.drain()
@@ -99,7 +105,7 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
                 if method == 2:
                     # Opaque room credentials for Tor's IsolateSOCKSAuth.
                     token = (hmac.digest(tor_token, bytes([kind]) + dest, "sha256").hex().encode()
-                             if sam_port else tor_token)
+                             if automatic else tor_token)
                     remote.write(b"\x01\x05mogra" + bytes([len(token)]) + token)
                     await remote.drain()
                     if await upstream.readexactly(2) != b"\x01\x00":

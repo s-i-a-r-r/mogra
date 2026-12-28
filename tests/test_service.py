@@ -209,13 +209,15 @@ MaxSessions 0
                     print(path.read_text()[-2000:], file=sys.stderr)
                 raise exc
             self.assertIn(str(listen), ok(*mogra("status")))
+            from forward_lab import verify_forward
+            verify_forward(room, nodes[0], d)
             self.assertNotEqual(call(*start).returncode, 0)
             from iplink_relays import exercise
             asyncio.run(exercise(profile, d / "ip-route", ip_port))
 
-            def get(url):
+            def get(url, timeout=6):
                 return call("curl", "--noproxy", "", "--proxy", f"socks5h://127.0.0.1:{listen}",
-                            "--max-time", "6", "--silent", "--show-error", url)
+                            "--max-time", str(timeout), "--silent", "--show-error", url)
             public = f"http://localhost:{origin.server_address[1]}/"
             self.assertEqual(get(public).stdout, "web-ok!")
             self.assertEqual(get("http://" + ONION + "/").stdout, "tor-ok!")
@@ -237,12 +239,12 @@ MaxSessions 0
             if live_hs:
                 deadline = time.monotonic() + 140
                 while True:
-                    response = get(f"http://{live_hs}:5858/")
+                    response = get(f"http://{live_hs}:5858/", timeout=25)
                     if response.stdout == "web-ok!" or time.monotonic() >= deadline:
                         break
                     time.sleep(1)
                 self.assertEqual(response.stdout, "web-ok!", response.stderr)
-                alias = get("http://native.xsmog:5858/")
+                alias = get("http://native.xsmog:5858/", timeout=25)
                 self.assertEqual(alias.stdout, "web-ok!", alias.stderr)
                 print("Fetched origin over real Tor by v3 hostname and signed .xsmog alias.")
             # Drop this session's SSH transport while the SOCKS listener is active.

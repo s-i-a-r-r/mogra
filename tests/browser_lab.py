@@ -97,6 +97,12 @@ async def main():
             proc = await asyncio.create_subprocess_exec(*probe)
             assert await proc.wait() == 0
             print('Loopback only. No external UDP or TCP route for IPv4 or IPv6.', flush=True)
+            app = await asyncio.create_subprocess_exec(
+                *cmd[:-1], "--app", "/usr/bin/curl", "-fsS", "--max-time", "8",
+                "http://orchid.test/", stdout=asyncio.subprocess.PIPE)
+            page, _ = await asyncio.wait_for(app.communicate(), 12)
+            assert app.returncode == 0 and page == PAGE, "Isolated app failed to use SOCKS"
+            print("Isolated curl received the exact synthetic page via SOCKS.")
             for _ in range(2):
                 proc = await asyncio.create_subprocess_exec(
                     *cmd, '-headless', 'http://orchid.test/')
