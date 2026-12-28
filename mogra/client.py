@@ -7,7 +7,7 @@ import secrets
 import subprocess
 import sys
 
-from .profile import ROOM, check, port
+from .profile import check, port
 from .proxy import relay
 
 
@@ -18,13 +18,11 @@ def ports(tor, sam, listen):
     check(len(set(values)) == len(values), "Use different listener, Tor and SAM ports")
 
 
-def forward(host, uid, room, listen, ssh_port, identity):
+def forward(host, remote_port, listen, ssh_port, identity):
     check(re.fullmatch(r"(?:[A-Za-z0-9_][\w.-]*@)?[A-Za-z0-9][A-Za-z0-9.-]*", host, re.ASCII),
           "Expected [user@]hostname or IPv4 address")
-    check(type(uid) is int and 0 < uid < 2**32 - 1, "Enter the remote user's numeric UID")
-    check(ROOM.fullmatch(room), "Invalid room name")
-    # Bind the remote room's owner-only socket, never an unauthenticated LAN proxy.
-    target = f"127.0.0.1:{port(listen)}:/tmp/mogra-{uid}/{room}/browser"
+    # Both ends stay on loopback. Only the SSH hop crosses the LAN.
+    target = f"127.0.0.1:{port(listen)}:127.0.0.1:{port(remote_port)}"
     return ["ssh", "-F", "none", "-N", "-T", "-a", "-x",
             "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes",
             "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2",
@@ -70,8 +68,7 @@ def arguments(parser):
     modes.add_argument("--ssh", help="Forward a Linux room from [user@]host with OpenSSH")
     parser.add_argument("--listen-port", type=int, default=17650)
     parser.add_argument("--sam-port", type=int, help="Local I2P SAM 3.1 port for native sites")
-    parser.add_argument("--uid", type=int, help="Remote room owner's numeric Linux UID")
-    parser.add_argument("--room")
+    parser.add_argument("--remote-port", type=int, help="Remote MOGRA listener (default 17650)")
     parser.add_argument("--identity", help="OpenSSH identity file")
     parser.add_argument("--ssh-port", type=int)
 
@@ -79,11 +76,11 @@ def arguments(parser):
 def run(args):
     if args.ssh is not None:
         check(args.sam_port is None, "SAM is managed by the remote room")
-        command = forward(args.ssh, args.uid, args.room if args.room is not None else "default",
+        command = forward(args.ssh, 17650 if args.remote_port is None else args.remote_port,
                           args.listen_port, 22 if args.ssh_port is None else args.ssh_port, args.identity)
         return subprocess.run(command).returncode
-    check(all(x is None for x in (args.uid, args.room, args.identity, args.ssh_port)),
-          "Room and SSH options require --ssh")
+    check(all(x is None for x in (args.remote_port, args.identity, args.ssh_port)),
+          "Remote options require --ssh")
     asyncio.run(serve(args.tor_port, args.sam_port, args.listen_port))
     return 0
 

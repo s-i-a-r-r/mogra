@@ -131,6 +131,7 @@ class LocalCircuit(unittest.TestCase):
                 onion(live_hs)
                 server(Origin, 4747)  # Chutney's v3 service maps 5858 to this origin.
             ip_port = free_port()
+            listen = free_port()
             nodes = []
             daemons = []
             for i, ip in enumerate(ips):
@@ -143,6 +144,8 @@ class LocalCircuit(unittest.TestCase):
                 ok("ssh-add", str(login))
                 permitted = (f"{ips[i+1]}:{ports[i+1]}" if i < 2 else
                              f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]} 127.0.0.1:{ip_port}')
+                if i == 0:
+                    permitted += f" 127.0.0.1:{listen}"
                 if i == 2 and live_hs:
                     permitted += f" 127.0.0.1:{live_tor_port}"
                 config = d / f"sshd-{i}.conf"
@@ -176,7 +179,6 @@ MaxSessions 0
             xsiar("sign-keygen", owner, *pw)
             for holder in (alice, bob):
                 xsiar("keygen", holder, "--sign", owner, *pw)
-            listen = free_port()
             clear, packet = d / "route.json", d / "route.xs3"
             profile = dict(version=1, listen_port=listen, tor_port=tor.server_address[1],
                            relays=nodes, sites={"lab.xsmog": ONION})
@@ -210,7 +212,7 @@ MaxSessions 0
                 raise exc
             self.assertIn(str(listen), ok(*mogra("status")))
             from forward_lab import verify_forward
-            verify_forward(room, nodes[0], d)
+            verify_forward(listen, nodes[0], d, ONION)
             self.assertNotEqual(call(*start).returncode, 0)
             from iplink_relays import exercise
             asyncio.run(exercise(profile, d / "ip-route", ip_port))

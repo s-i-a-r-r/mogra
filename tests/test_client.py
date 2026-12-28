@@ -16,15 +16,14 @@ class Client(unittest.IsolatedAsyncioTestCase):
                 client.ports(tor, sam, listener)
 
     def test_forward_command(self):
-        cmd = client.forward("user@192.0.2.1", 1001, "work", 17652, 22, None)
-        self.assertIn("127.0.0.1:17652:/tmp/mogra-1001/work/browser", cmd)
+        cmd = client.forward("user@192.0.2.1", 17651, 17652, 22, None)
+        self.assertIn("127.0.0.1:17652:127.0.0.1:17651", cmd)
         for opt in ("StrictHostKeyChecking=yes", "ExitOnForwardFailure=yes", "-N", "-a"):
             self.assertIn(opt, cmd)
         self.assertNotIn("-D", cmd)
-        for host, uid, room in [("-oFoo", 1, "good"), ("bad host", 1, "good"),
-                                ("fixture", -1, "work"), ("test", 2, "../../bad")]:
+        for host, remote in [("-oFoo", 1), ("bad host", 1), ("fixture", -1), ("test", 65536)]:
             with self.assertRaises(ValueError):
-                client.forward(host, uid, room, 17650, 22, None)
+                client.forward(host, remote, 17650, 22, None)
 
     async def asyncSetUp(self):
         self.seen = asyncio.Queue()

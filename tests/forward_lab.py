@@ -1,54 +1,38 @@
-"""Exercise the portable OpenSSH command through a disposable test relay."""
+"""Exercise the portable OpenSSH command against a live disposable test room."""
 import getpass
-import os
 import socket
-import socketserver
 import subprocess
-import threading
 import time
 
 from mogra.client import forward
-from mogra.daemon import room_path
 
 
-def verify_forward(room, node, directory):
-    class Marker(socketserver.BaseRequestHandler):
-        def handle(self):
-            self.request.sendall(b"local-fixture")
-
+def verify_forward(listen, node, directory, onion):
     known = directory / "known"
     addr = node["address"]
     known.write_text(f"[{addr}]:{node['port']} {node['host_key']}\n")
-    endpoint = room_path(room) / "browser"
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    command = forward(f"{getpass.getuser()}@{addr}", os.getuid(), room, port, node["port"],
+    command = forward(f"{getpass.getuser()}@{addr}", listen, port, node["port"],
                       str(directory / "client-0"))
     command[1:1] = ["-o", f"UserKnownHostsFile={known}", "-o", "BatchMode=yes"]
-    with socketserver.UnixStreamServer(str(endpoint), Marker) as server:
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
+    with subprocess.Popen(command) as child:
         try:
-            with subprocess.Popen(command) as child:
-                try:
-                    for _ in range(100):
-                        if child.poll() is not None:
-                            raise RuntimeError("Test SSH connection stopped early")
-                        try:
-                            remote = socket.create_connection(("127.0.0.1", port), timeout=5)
-                        except ConnectionRefusedError:
-                            time.sleep(.05)
-                            continue
-                        with remote, remote.makefile("rb") as data:
-                            if data.read(13) != b"local-fixture":
-                                raise RuntimeError("Unexpected forwarded data")
-                        print("SSH loopback forward reached the private room socket.")
-                        return
-                    raise TimeoutError("SSH test forward did not start")
-                finally:
-                    child.terminate()
+            for _ in range(100):
+                if child.poll() is not None:
+                    raise RuntimeError("Test SSH connection stopped early")
+                result = subprocess.run(
+                    ["curl", "--noproxy", "", "--proxy", f"socks5h://127.0.0.1:{port}",
+                     "-fsS", "--max-time", "6", f"http://{onion}/"],
+                    capture_output=True, timeout=8)
+                if result.returncode == 7:
+                    time.sleep(.05)
+                    continue
+                if result.returncode or result.stdout != b"tor-ok!":
+                    raise RuntimeError("Unexpected forwarded response")
+                print("OpenSSH forward reached the test room and returned the expected marker.")
+                return
+            raise TimeoutError("SSH test forward did not start")
         finally:
-            server.shutdown()
-            thread.join()
-            endpoint.unlink(missing_ok=True)
+            child.terminate()
