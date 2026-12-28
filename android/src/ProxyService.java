@@ -26,7 +26,7 @@ public final class ProxyService extends android.net.VpnService {
             }
             if (current != null && current.closed) {
                 error = "Listener closed. Start again.";
-                stopSelf();
+                endSession();
             } else if (!destroyed) main.postDelayed(this,1000);
         }
     };
@@ -34,16 +34,16 @@ public final class ProxyService extends android.net.VpnService {
     @Override public void onRevoke() {
         main.post(() -> {
             error = "VPN permission ended. Android may use the regular network.";
-            stopSelf();
+            endSession();
         });
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent == null || "stop".equals(intent.getAction())) {
-            stopSelf();
+            endSession();
             return START_NOT_STICKY;
         }
-        if (current != null || starting || !"start".equals(intent.getAction())) return START_NOT_STICKY;
+        if (destroyed || current != null || starting || !"start".equals(intent.getAction())) return START_NOT_STICKY;
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("proxy", "Local proxy", NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(this, 1,
@@ -80,7 +80,7 @@ public final class ProxyService extends android.net.VpnService {
                         try {
                             vpn = new Tunnel(this);
                             vpn.start(new Builder(),bridge,scope,pkg);
-                            main.postDelayed(vpn::forget,3000);
+                            main.postDelayed(() -> { if (!destroyed) vpn.forget(); },3000);
                         } catch (Exception | LinkageError failure) {
                             error = "VPN failed at "+(vpn==null ? "library" : vpn.stage)
                                     +" ("+failure.getClass().getSimpleName()+").";
@@ -90,7 +90,7 @@ public final class ProxyService extends android.net.VpnService {
                                     break;
                                 }
                             }
-                            stopSelf();
+                            endSession();
                             return;
                         }
                     }
@@ -102,14 +102,23 @@ public final class ProxyService extends android.net.VpnService {
                     if (destroyed) return;
                     error = e instanceof BindException ? "Port 17650 is busy. Stop the other proxy."
                         : "Upstream unavailable. Check the mode and SOCKS port.";
-                    stopSelf();
+                    endSession();
                 });
             }
         });
         return START_NOT_STICKY;
     }
 
-    @Override public void onDestroy() {
+    // Android can keep the VPN service bound while its interface is open.
+    // Release that interface before asking the system to destroy the service.
+    private void endSession() {
+        release();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    private void release() {
+        if (destroyed) return;
         destroyed = true;
         main.removeCallbacks(monitor);
         if (probe != null) Bridge.drop(probe);
@@ -118,6 +127,10 @@ public final class ProxyService extends android.net.VpnService {
         if (current != null) current.close();
         current = null;
         starting = false;
+    }
+
+    @Override public void onDestroy() {
+        release();
         super.onDestroy();
     }
 }

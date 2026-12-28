@@ -183,7 +183,7 @@ public final class MainActivity extends Activity {
         Intent intent = new Intent(this,ProxyService.class);
         if (ProxyService.current!=null || ProxyService.starting) {
             visible=false;
-            stopService(intent);
+            startService(intent.setAction("stop"));
         } else {
             int n=number();
             if (n<1 || n>65535 || n==Bridge.PORT) {

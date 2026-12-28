@@ -14,7 +14,9 @@ java -cp "$work/test" net.xsiar.mogra.BridgeTest
 bash native.sh "$work"
 
 javac -encoding UTF-8 --release 8 -classpath "$jar" -d "$work/classes" src/*.java "$work/gen/net/xsiar/mogra/R.java"
-"$bt/d8" --min-api 29 --lib "$jar" --output "$work/dex" "$work"/classes/net/xsiar/mogra/*.class
+"$bt/d8" --min-api 29 --lib "$jar" --output "$work/dex" "$work"/classes/net/xsiar/mogra/*.class "$work"/classes/hev/htproxy/*.class
+"$bt/dexdump" "$work/dex/classes.dex" >"$work/classes.txt"
+grep -F "Class descriptor" "$work/classes.txt" | grep -F "Lhev/htproxy/TProxyService;"
 zip -q -X -j "$work/app.apk" "$work/dex/classes.dex"
 (cd "$work" && zip -q -X -r app.apk lib assets)
 "$bt/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
