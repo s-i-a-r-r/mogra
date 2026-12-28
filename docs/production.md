@@ -2,6 +2,12 @@
 
 **Target · 0.3.0**　[Service CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) · [Android CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Stable releases](https://github.com/s-i-a-r-r/mogra/releases)
 
+## Python service
+
+The [PyPI workflow](../.github/workflows/publish.yml) ships the Python service and CLI independently. Select `main` and enter the stable version in `pyproject.toml`. The workflow checks the current revision against service CI, builds the source archive and wheel, runs strict metadata checks, installs the wheel and tests it outside the checkout. The `pypi` job uses Trusted Publishing. Verify both file hashes against the build log on [PyPI](https://pypi.org/project/mogra-service/). No Android APK or signing secret is needed for this job.
+
+## Android release
+
 A version in the source tree identifies the build target. Only a published GitHub release with its APK and checksum is intended for installation. The signing workflow requires owner approval. Routine Android builds keep test APKs on the runner.
 
 | Stage | Evidence required | Where to check |
@@ -10,7 +16,6 @@ A version in the source tree identifies the build target. Only a published GitHu
 | 2 · Hardware | A physical ARM64 phone passes the checks below at that same revision | Repository variable `ANDROID_DEVICE_TESTED_SHA` |
 | 3 · Signing | Backed-up keystore, expected certificate and required reviewer | Protected `android-production` environment |
 | 4 · Distribution | Signed APK and SHA256SUMS downloaded again and compared | [Manual release workflow](../.github/workflows/android-release.yml) |
-| 5 · Python | Separate manual decision after a matching stable GitHub release | [PyPI workflow](../.github/workflows/publish.yml) |
 
 ## Physical device test
 

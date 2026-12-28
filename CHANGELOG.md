@@ -1,7 +1,8 @@
 # MOGRA changes
 
-## 0.3.0 · Unreleased
+## 0.3.0 · Python service and Android build target
 
+- Publish the Python service independently after service CI and wheel validation.
 - Require a verified production signer, commit-specific device review and matching CI results for [Android releases](docs/production.md).
 - Remove the disposable APK upload from routine checks and pass VPN configuration directly to the native engine in memory.
 - Test Android VPN scopes with certificate-checked HTTPS and exercise the installed Python wheel without publishing.
