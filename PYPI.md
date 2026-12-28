@@ -42,8 +42,8 @@ System-wide covers the current Android profile with an explicit upstream-app exc
 | Platform | What runs here | Verified for this build |
 | --- | --- | --- |
 | Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [42/42 and private network labs](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) |
-| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894/job/161644195735) |
-| macOS | Python client with local routers or OpenSSH | [Earlier 6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726) |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230699) |
+| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230702) |
 | Android | [Pocket APK](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) and [experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | [Pocket pilot and coverage limits](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452) · Physical phones untested. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md)
@@ -148,7 +148,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52269958894) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
 | Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |
