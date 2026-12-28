@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.3.0a4"
+version = "0.3.0"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
 description = "SOCKS5 client and Linux service for Tor HTTPS, onion services and XSIAR-authenticated .xsmog sites over I2P"
 readme = "PYPI.md"
 license = "Apache-2.0"
 
-classifiers = ["Development Status :: 3 - Alpha", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3"]
+classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3"]
 
 [project.urls]
 Documentation = "https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md"

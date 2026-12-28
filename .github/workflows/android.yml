@@ -1,10 +1,9 @@
 name: MOGRA Pocket
 on:
   pull_request:
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'pyproject.toml', '.github/workflows/android*.yml']
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +15,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Test bridge and verify signed pilot APK
+      - name: Reject prereleases and stale device results
+        run: python3 android/test/policy.py -v
+      - name: Test bridge, packaging and signing checks
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
@@ -24,12 +25,5 @@ jobs:
             sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           fi
           bash android/build.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: MOGRA-Pocket
-          path: |
-            android/build/*.apk
-            android/build/SHA256SUMS
-          if-no-files-found: error
       - name: Install and exercise the APK on Android 15
         run: bash android/emulator.sh

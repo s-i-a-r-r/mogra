@@ -4,3 +4,9 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.apk
+*.idsig

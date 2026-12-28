@@ -1,0 +1,126 @@
+name: Release MOGRA Pocket
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version matching Android and Python
+        type: string
+        required: true
+permissions: {}
+concurrency: pocket-production
+jobs:
+  prepare:
+    if: github.repository == 's-i-a-r-r/mogra' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify stable metadata and both main workflows for this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
+        run: |
+          set -euo pipefail
+          python3 android/release_check.py "$VERSION" "$GITHUB_SHA" "$DEVICE_SHA"
+          for workflow in android.yml mogra.yml; do
+            result=$(gh run list --workflow "$workflow" --branch main --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+            test "$result" = success || { echo "Missing green $workflow run"; exit 1; }
+          done
+      - name: Build without release credentials and run isolated emulator tests
+        id: package
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          bash android/build.sh
+          bash android/emulator.sh
+          echo "digest=$(sha256sum android/build/aligned.bin | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-input
+          path: android/build/aligned.bin
+          retention-days: 1
+          if-no-files-found: error
+  sign:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: android-production
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.signed.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: android/sign.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: unsigned-input
+      - name: Verify the approved input
+        env:
+          DIGEST: ${{ needs.prepare.outputs.digest }}
+          DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
+        run: |
+          test "$DEVICE_SHA" = "$GITHUB_SHA"
+          printf '%s  aligned.bin\n' "$DIGEST" | sha256sum --check -
+      - name: Sign only with the pinned production certificate
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: bash android/sign.sh aligned.bin signed.apk
+      - id: signed
+        run: echo "digest=$(sha256sum signed.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-output
+          path: signed.apk
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-output
+      - name: Publish the approved APK and verify the downloaded release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          DIGEST: ${{ needs.sign.outputs.digest }}
+          DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
+        run: |
+          set -euo pipefail
+          test "$DEVICE_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          printf '%s  signed.apk\n' "$DIGEST" | sha256sum --check -
+          file="MOGRA-Pocket-$VERSION.apk"
+          mv signed.apk "$file"
+          sha256sum "$file" > SHA256SUMS
+          export GH_REPO="$GITHUB_REPOSITORY"
+          tag="v$VERSION"
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" | jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)'
+          gh release create "$tag" "$file" SHA256SUMS --target "$GITHUB_SHA" \
+            --title "MOGRA Pocket $VERSION" \
+            --notes "Android 10+ on ARM64 or x86-64. Requires a local Tor provider or a forwarded MOGRA room. Read the [setup and limitations](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/android.md)."
+          gh release view "$tag" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+          gh release download "$tag" --dir verification
+          cmp SHA256SUMS verification/SHA256SUMS
+          (cd verification && sha256sum --check SHA256SUMS)
