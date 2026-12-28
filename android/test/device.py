@@ -24,6 +24,7 @@ def find(pattern, tap=False):
                     adb("input", "tap", (x+u)//2, (y+v)//2)
                 return value
         time.sleep(.5)
+    print("Visible status", [i.get("text","") for i in root.iter("node") if re.match(r"^(Probe failed|VPN |Upstream |Checking|Stopped|Listening|Start proxy|Stop proxy|Connection request|Allow|OK|Show password|Check connection|Port 17650)",i.get("text",""))])
     raise AssertionError("Missing UI state: " + pattern)
 
 
@@ -65,7 +66,7 @@ marker = b"\x16\x03\x01\x00\x01\x01"  # prefix fixture only
 with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
     listener.settimeout(55)
     test = worker.submit(room, listener)
-    find("MOGRA room", True)
+    find("Tor . MOGRA", True)
     find("Start proxy", True)
     find("Listening")
     find("Show password", True)
@@ -92,3 +93,22 @@ find("Stopped")
 find("Start proxy", True)
 find("Upstream unavailable.*")
 print("PASS: lost upstream, stop, unavailable startup")
+
+# Scope applies to a separate test UID. No external service participates.
+find("Coverage.*", True)
+find("One app", True)
+find(".*net.xsiar.fixture", True)
+with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
+    listener.settimeout(38)
+    test = worker.submit(room, listener)
+    find("Start proxy", True)
+    find("OK|Allow", True)
+    find("VPN active")
+    time.sleep(2)
+    adb("am", "start", "-W", "-n", "net.xsiar.fixture/.Probe")
+    find("Marker received")
+    test.result()
+    adb("input", "keyevent", "4")
+    find("Stop proxy", True)
+    find("Stopped")
+print("PASS: per-app VPN, mapped DNS, request and reply, shutdown")

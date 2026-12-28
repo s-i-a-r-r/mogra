@@ -19,6 +19,8 @@ final class Bridge implements Closeable {
         catch (UnknownHostException impossible) { throw new AssertionError(impossible); }
     }
     final boolean tor;
+    final int route;
+    static final int HTTPS = 1, TOR = 2, ROOM = 3;
     final int port;
     final String password;
     final AtomicInteger opened = new AtomicInteger();
@@ -31,9 +33,14 @@ final class Bridge implements Closeable {
     volatile boolean closed;
 
     Bridge(boolean tor, int port) throws IOException {
+        this(tor ? TOR : ROOM, port);
+    }
+    Bridge(int route, int port) throws IOException {
+        require(route >= HTTPS && route <= ROOM);
+        this.route = route;
         require(port > 0 && port <= 65535 && port != PORT);
         this.port = port;
-        this.tor = tor;
+        this.tor = route == TOR;
         SecureRandom random = new SecureRandom();
         random.nextBytes(key);
         byte[] secret = new byte[12];
@@ -188,6 +195,7 @@ final class Bridge implements Closeable {
                 if (host.endsWith(".")) host = host.substring(0,host.length()-1);
                 int target = in.readUnsignedShort();
                 https = validate(host,target,tor);
+                require(https || route != HTTPS);
                 deadline.cancel(false);
                 deadline = timers.schedule(() -> { drop(app); drop(peer); }, 205, TimeUnit.SECONDS);
                 connect(peer,host,target);

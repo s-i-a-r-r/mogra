@@ -7,7 +7,10 @@ import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
 
-public final class ProxyService extends Service {
+public final class ProxyService extends android.net.VpnService {
+    static volatile int scope;
+    static volatile String pkg = "";
+    private Tunnel vpn;
     static volatile Bridge current;
     static volatile boolean starting;
     static volatile String error = "";
@@ -17,6 +20,10 @@ public final class ProxyService extends Service {
     private volatile Socket probe;
     private final Runnable monitor = new Runnable() {
         public void run() {
+            if (vpn!=null && (!vpn.engine.TProxyIsRunning() || current.closed)) {
+                error = "Tunnel stalled. Stop and restart. Close other apps first.";
+                return; // retain the TUN route until explicit stop
+            }
             if (current != null && current.closed) {
                 error = "Listener closed. Start again.";
                 stopSelf();
@@ -24,14 +31,19 @@ public final class ProxyService extends Service {
         }
     };
 
-    @Override public IBinder onBind(Intent i) { return null; }
+    @Override public void onRevoke() {
+        main.post(() -> {
+            error = "VPN permission ended. Android may use the regular network.";
+            stopSelf();
+        });
+    }
 
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent == null || "stop".equals(intent.getAction())) {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (current != null || starting) return START_NOT_STICKY;
+        if (current != null || starting || !"start".equals(intent.getAction())) return START_NOT_STICKY;
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("proxy", "Local proxy", NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(this, 1,
@@ -44,7 +56,10 @@ public final class ProxyService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Stop",stop).build()).build());
         starting = true;
         error = "";
-        boolean tor = intent.getBooleanExtra("tor", true);
+        int route = intent.getIntExtra("route",0);
+        boolean tor = route==Bridge.TOR;
+        scope = intent.getIntExtra("scope",0);
+        pkg = intent.getStringExtra("pkg");
         int port = intent.getIntExtra("port",0);
         worker.execute(() -> {
             try {
@@ -56,11 +71,22 @@ public final class ProxyService extends Service {
                     s.getOutputStream().write(new byte[]{5,1,(byte)(tor ? 2 : 0)});
                     Bridge.require(new DataInputStream(s.getInputStream()).readUnsignedShort()==(tor ? 0x502 : 0x500));
                 }
-                Bridge bridge = new Bridge(tor,port);
+                Bridge bridge = new Bridge(route,port);
                 main.post(() -> {
                     if (destroyed) { bridge.close(); return; }
                     current = bridge;
                     bridge.start();
+                    if (scope != 0) {
+                        try {
+                            vpn = new Tunnel(this);
+                            vpn.start(new Builder(),bridge,scope,pkg);
+                            main.postDelayed(vpn::forget,3000);
+                        } catch (Exception | LinkageError failure) {
+                            error = "VPN failed. Check app selection and VPN permission.";
+                            stopSelf();
+                            return;
+                        }
+                    }
                     starting = false;
                     main.post(monitor);
                 });
@@ -81,6 +107,7 @@ public final class ProxyService extends Service {
         main.removeCallbacks(monitor);
         if (probe != null) Bridge.drop(probe);
         worker.shutdownNow();
+        if (vpn != null) vpn.close();
         if (current != null) current.close();
         current = null;
         starting = false;

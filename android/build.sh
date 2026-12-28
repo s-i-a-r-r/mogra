@@ -25,3 +25,11 @@ out=build/MOGRA-Pocket-0.3.0a4-pilot1.apk
 "$bt/apksigner" verify --verbose --print-certs "$out"
 "$bt/zipalign" -c 4 "$out"
 (cd build && sha256sum "${out##*/}" | tee SHA256SUMS)
+# A separate synthetic client, only for the disposable emulator. Never distribute it.
+mkdir -p "$work/probe"
+javac --release 8 -classpath "$jar" -d "$work/probe" test/probe/Probe.java
+"$bt/aapt2" link -I "$jar" --manifest test/probe/AndroidManifest.xml -o "$work/test.apk"
+"$bt/d8" --min-api 29 --lib "$jar" --output "$work/probe" "$work"/probe/net/xsiar/fixture/*.class
+zip -q -X -j "$work/test.apk" "$work/probe/classes.dex"
+"$bt/zipalign" -f 4 "$work/test.apk" "$work/test-aligned.apk"
+"$bt/apksigner" sign --ks "$work/pilot.p12" --ks-pass env:PILOT_PASSWORD --out build/fixture.test "$work/test-aligned.apk"
