@@ -300,3 +300,9 @@ To run the broader suite, use `python -m unittest discover -v -s tests`. The rel
 [CLI and arguments](../mogra/__main__.py) · [Room lifecycle](../mogra/daemon.py) · [Router startup](../mogra/automatic.py) · [SOCKS routing](../mogra/proxy.py) · [I2P interface](../mogra/sam.py) · [Publisher identity](../mogra/site.py) · [XSIAR handshake and records](../mogra/native.py) · [CI workflow](../.github/workflows/mogra.yml)
 
 [Verified baseline CI run](https://github.com/s-i-a-r-r/mogra/actions/runs/51994817757) · [MOGRA repository](https://github.com/s-i-a-r-r/mogra) · [XSIAR library](https://github.com/s-i-a-r-r/xsiar) · [Tor onion services](https://community.torproject.org/onion-services/overview/) · [I2P SAM protocol](https://i2p.net/en/docs/api/samv3/)
+
+## Managed Tor recovery
+
+A running automatic room keeps its SOCKS listener bound when its Tor child exits. New Tor requests can fail until a replacement is ready. Existing streams are lost and MOGRA never replays them. Native I2P requests use a separate path. Run `mogra status` to see whether the socket is being restored. A listening socket does not prove circuit readiness.
+
+The delays are 1, 3 and 9 seconds, with three replacements per room lifetime. An explicit stop cancels recovery. Failed process creation, exhausted retries, i2pd exit or loss of a signed profile's SSH transport closes the room. Close client applications before stopping, then use `mogra start` and `mogra doctor` after fixing the upstream. The [Android pilot](android.md) cannot restart a separate Android Tor provider or SSH app.

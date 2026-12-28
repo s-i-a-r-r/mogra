@@ -1,0 +1,63 @@
+# MOGRA Pocket · Android pilot
+
+![Choose coverage, then a route](assets/pocket.svg)
+
+[APK builds](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Source](../android) · [Tests](testing.md) · [Termux alternative](apps.md#android-command-line)
+
+**Requires Android 10+ on arm64 or x86-64 and an existing upstream.** Pocket is a local routing client. It has no embedded Tor, SSH, I2P or XSIAR engine. Use a test phone first. For GitHub downloads, select a successful run, download **MOGRA-Pocket**, extract the ZIP and compare the APK with `SHA256SUMS`. Only install a build from a source you trust. Each pilot build has a disposable signing key, so installing a different build requires removing the earlier one. No Play Store or PyPI release is required.
+
+## 1 · Choose a route
+
+| Button | Start first | What can pass |
+| --- | --- | --- |
+| Normal HTTPS | Stop Pocket | Regular Android networking. Pocket applies no HTTPS enforcement or privacy controls. |
+| HTTPS + MOGRA | Forward a Linux room to port 17652 | Public names on TCP 443 through the room's Tor client. Blocks onion and native sites. |
+| Tor | A Tor SOCKS listener on port 9050 with `IsolateSOCKSAuth` | Public HTTPS and v3 onion names. Pocket uses a fresh session key to derive a separate credential per hostname. |
+| Tor + MOGRA | Forward an automatic Linux room to port 17652 | HTTPS and onion through the room’s Tor client. Native `.xsmog` through I2P and XSIAR on the host. |
+
+**One Tor path.** The room modes add the hop to your own host. They do not chain two Tor circuits or apply XSIAR to ordinary websites. Your host can observe your address and destinations. A SOCKS greeting cannot prove who owns the listening port, verify Tor bootstrap or authenticate the upstream.
+
+### Local Tor
+
+Start the Tor provider in proxy-only mode. Match its SOCKS port in Pocket. The provider must support SOCKS username/password isolation. Another active Android VPN may be replaced when you approve Pocket. Avoid running both in VPN mode.
+
+### Forwarded Linux room
+
+On a private Linux host you administer, run `mogra service start` and `mogra status`. On Android, use a trusted SSH client with local forwarding. For example, after [verifying the host key](apps.md#private-linux-host), in Termux with OpenSSH installed, substitute your own user and server IP for the reserved example.
+
+```sh
+ssh -N -T -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:17652:127.0.0.1:17650 sam@192.0.2.10
+```
+
+Keep the session open. The tunnel and Tor provider have their own lifecycles. Other local processes may reach an unauthenticated forward. Use a trusted device.
+
+## 2 · Choose coverage
+
+| Coverage | Select | What stays outside |
+| --- | --- | --- |
+| Browser | One installed HTTPS browser | Other browsers, external link handlers and other apps |
+| One app | One installed launcher app | Other packages, subject to Android shared UIDs |
+| System-wide | **Exclude the exact app running Tor or SSH** to prevent a loop | That app's entire traffic, other profiles and any Android exceptions |
+| Manual SOCKS5 | Set proxy DNS, host `127.0.0.1`, port `17650`, username `mogra` and the displayed session password in each client | Any connection that ignores the proxy |
+
+Press **Start proxy** and approve Android’s VPN request for the first three options. Wait for **VPN active** or **Listening**. Open the selected app and test a site you own. Verify the expected response and check the counters. Close the selected app before pressing **Stop proxy** or changing routes. On stop, Android can resume direct traffic immediately.
+
+## 3 · Diagnose
+
+| What you see | Check |
+| --- | --- |
+| Upstream unavailable | Start the provider first. Check the port, authentication mode and SSH session. Pocket probes only loopback. |
+| Port 17650 is busy | Stop the conflicting proxy. The SSH forward on the phone belongs on 17652. |
+| VPN failed at library | Install an APK from a successful Pocket workflow with the matching CPU architecture. |
+| VPN failed at interface | Check Android VPN permission and conflicting always-on settings. |
+| VPN active, site fails | Check proxy DNS or the VPN DNS path. Strict private DNS, encrypted DNS, cached IPs, literal addresses, UDP/QUIC and non-HTTPS public connections can fail. Restart the chosen app after connecting. |
+| Wrong browser or app | Stop, choose coverage again and confirm the package name. In system mode select the upstream provider as the exclusion. |
+| Password rejected | Show the latest password. It changes each start. No password goes to the clipboard automatically. |
+| Room drops | Keep selected apps closed until the upstream has recovered. Check `mogra status` and `mogra doctor` on the host. Reconnect SSH if needed. |
+
+**Limits.** The VPN requests both default routes. Its local DNS mapper assigns synthetic IPv4 addresses and passes hostnames to SOCKS. Raw IP destinations and UDP associations are rejected. Apps relying on direct IP, IPv6-only service, custom DNS or UDP can lose connectivity. The HTTPS check recognizes the start of a TLS handshake. Each app must still validate its certificates. Browser cookies, tracking, SNI, accounts, size and timing remain visible in their respective contexts. Android can end or revoke a VPN. Pocket has no persistent kill switch. Never assume startup, shutdown or a crashed process blocks all traffic.
+
+## Build and inspect
+
+Run `bash android/build.sh` on Linux with JDK 17, zip, OpenSSL, Git and Android SDK platform 35, Build Tools 35.0.0, NDK 28.2.13676358 and `sdkmanager` on PATH. Set `ANDROID_HOME`. The [workflow](../.github/workflows/android.yml) checks the signature and alignment, then runs a separate test APK on Android 15. The test APK is excluded from the download. The [native build](../android/native.sh) pins [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel/tree/b6a06542a08ab274074513228b8cb59bb03411eb) and its submodules. License files are included under `assets/licenses`. The temporary VPN configuration includes the session password in the app-private no-backup directory. Pocket requests deletion after startup and on shutdown. A crash may leave the file behind.

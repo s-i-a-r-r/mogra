@@ -55,7 +55,8 @@ Run mogra app after starting a Linux automatic room. Bubblewrap starts
 an executable under /usr with a temporary home and loopback only.
 The inner SOCKS port is 17650. ALL_PROXY and all_proxy request remote DNS.
 The --wayland option exposes the display. Standard input is closed.
-Use trusted programs only. No device-wide rules are installed.
+Use trusted programs only. The Linux commands install no device-wide rules.
+The separate Android pilot includes VPN routing controls.
 .SH ISOLATED FIREFOX
 Run mogra browser in a Wayland session after starting an automatic room.
 Requires native Firefox, bubblewrap and permitted user and network namespaces.
@@ -95,6 +96,11 @@ mogra publish --name portal --origin-port 8080
 mogra network join --help
 mogra stop
 .fi
+.SH TOR RECOVERY
+A running automatic room attempts up to three replacements of an exited Tor process
+after delays of one, three and nine seconds. Requests can fail during recovery.
+Interrupted streams are not replayed. Stop cancels recovery.
+A successful local SOCKS greeting does not establish upstream readiness.
 .SH EXIT STATUS
 Zero indicates success. Status for a stopped room returns one.
 .SH SEE ALSO
