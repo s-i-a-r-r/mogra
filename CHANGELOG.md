@@ -1,6 +1,11 @@
 # MOGRA changes
 
-## Android pilot 01 and Linux recovery · source builds
+## 0.3.0 · Unreleased
+
+- Require a verified production signer, commit-specific device review and matching CI results for [Android releases](docs/production.md).
+- Remove the disposable APK upload from routine checks and pass VPN configuration directly to the native engine in memory.
+- Test Android VPN scopes with certificate-checked HTTPS and exercise the installed Python wheel without publishing.
+
 
 - [MOGRA Pocket](docs/android.md) adds app, browser and system VPN scopes plus manual SOCKS. The APK needs an existing local Tor provider or forwarded room.
 - A running Linux automatic room can replace an exited Tor process after 1, 3 and 9 seconds, up to three replacements per room lifetime. Existing streams can break. Explicit stop cancels recovery.

@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
         logo.setImageResource(R.drawable.jasmine);
         title.addView(logo,dp(44),dp(44));
         label(title,"  MOGRA  /  Pocket",23,WHITE);
-        label(page,"ANDROID    •    SELECTED APPS    /    PILOT 01",12,MINT);
+        label(page,"ANDROID    •    ROUTING CONTROLS",12,MINT);
         LinearLayout panel = group(page,false);
         state=label(panel,"",26,WHITE);
         note=label(panel,"",15,DIM);

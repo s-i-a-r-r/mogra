@@ -26,7 +26,7 @@ adb shell wm density 320
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb install build/*.apk
+adb install build/emulator.apk
 cp build/fixture.test "$RUNNER_TEMP/probe.apk"
 adb install "$RUNNER_TEMP/probe.apk"
 adb reverse tcp:17652 tcp:17652

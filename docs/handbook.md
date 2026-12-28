@@ -1,6 +1,6 @@
 # MOGRA service handbook
 
-Development snapshot 0.3.0a4 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
+Development snapshot 0.3.0 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
 
 [How routing works](#how-routing-works) · [Install and connect](#install-and-connect) · [Browse three kinds of site](#browse-three-kinds-of-site) · [Publish a native site](#publish-a-native-site) · [Keys and connections](#keys-and-connections) · [Rooms and stored identities](#rooms-and-stored-identities) · [Privacy boundaries](#privacy-boundaries) · [Troubleshoot a connection](#troubleshoot-a-connection) · [Commands and SSH profiles](#commands-and-ssh-profiles) · [Tests and source map](#tests-and-source-map)
 
@@ -305,4 +305,4 @@ To run the broader suite, use `python -m unittest discover -v -s tests`. The rel
 
 A running automatic room keeps its SOCKS listener bound when its Tor child exits. New Tor requests can fail until a replacement is ready. Existing streams are lost and MOGRA never replays them. Native I2P requests use a separate path. Run `mogra status` to see whether the socket is being restored. A listening socket does not prove circuit readiness.
 
-The delays are 1, 3 and 9 seconds, with three replacements per room lifetime. An explicit stop cancels recovery. Failed process creation, exhausted retries, i2pd exit or loss of a signed profile's SSH transport closes the room. Close client applications before stopping, then use `mogra start` and `mogra doctor` after fixing the upstream. The [Android pilot](android.md) cannot restart a separate Android Tor provider or SSH app.
+The delays are 1, 3 and 9 seconds, with three replacements per room lifetime. An explicit stop cancels recovery. Failed process creation, exhausted retries, i2pd exit or loss of a signed profile's SSH transport closes the room. Close client applications before stopping, then use `mogra start` and `mogra doctor` after fixing the upstream. The [Android client](android.md) cannot restart a separate Android Tor provider or SSH app.

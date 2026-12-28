@@ -8,10 +8,8 @@ import java.io.*;
 final class Tunnel implements Closeable {
     final TProxyService engine = new TProxyService();
     String stage="app selection";
-    private final File config;
     private ParcelFileDescriptor tun;
 
-    Tunnel(VpnService owner) { config = new File(owner.getNoBackupFilesDir(),"session.yml"); }
 
     void start(VpnService.Builder builder, Bridge b, int scope, String pkg) throws Exception {
         Bridge.require(pkg != null && !pkg.isEmpty());
@@ -28,8 +26,6 @@ final class Tunnel implements Closeable {
                 + "mapdns:\n  address: 198.18.0.2\n  port: 53\n  network: 100.64.0.0\n"
                 + "  netmask: 255.192.0.0\n  cache-size: 4096\n"
                 + "misc:\n  max-session-count: 64\n  log-file: /dev/null\n  log-level: error\n";
-        stage="configuration";
-        try (FileOutputStream out = new FileOutputStream(config)) { out.write(Bridge.ascii(yaml)); }
         stage="interface";
         tun = builder.setSession("MOGRA Pocket").setMtu(1500)
                 .addAddress("198.18.0.1",30).addRoute("0.0.0.0",0)
@@ -37,13 +33,11 @@ final class Tunnel implements Closeable {
                 .addDnsServer("198.18.0.2").establish();
         Bridge.require(tun!=null);
         stage="engine";
-        Bridge.require(engine.TProxyStartService(config.getAbsolutePath(),tun.getFd()));
+        Bridge.require(engine.TProxyStartService(yaml,tun.getFd()));
     }
 
-    void forget() { config.delete(); }
     public void close() {
         engine.TProxyStopService();
         if (tun!=null) Bridge.drop(tun);
-        forget();
     }
 }

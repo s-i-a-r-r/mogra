@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")"
 sdk=${ANDROID_HOME:?Set ANDROID_HOME to the Android SDK}
 bt="$sdk/build-tools/35.0.0"
@@ -20,18 +21,23 @@ grep -F "Class descriptor" "$work/classes.txt" | grep -F "Lhev/htproxy/TProxySer
 zip -q -X -j "$work/app.apk" "$work/dex/classes.dex"
 (cd "$work" && zip -q -X -r app.apk lib assets)
 "$bt/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
-export PILOT_PASSWORD=$(openssl rand -hex 24)
-keytool -genkeypair -keystore "$work/pilot.p12" -alias pilot -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=MOGRA disposable pilot" -storepass:env PILOT_PASSWORD
-out=build/MOGRA-Pocket-0.3.0a4-pilot1.apk
-"$bt/apksigner" sign --ks "$work/pilot.p12" --ks-pass env:PILOT_PASSWORD --out "$out" "$work/aligned.apk"
+cp "$work/aligned.apk" build/aligned.bin
+export TEST_PASSWORD=$(openssl rand -hex 24)
+keytool -genkeypair -keystore "$work/test.p12" -alias test -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=MOGRA local tests only" -storepass:env TEST_PASSWORD
+out=build/emulator.apk
+"$bt/apksigner" sign --ks "$work/test.p12" --ks-pass env:TEST_PASSWORD --out "$out" "$work/aligned.apk"
 "$bt/apksigner" verify --verbose --print-certs "$out"
 "$bt/zipalign" -c 4 "$out"
-(cd build && sha256sum "${out##*/}" | tee SHA256SUMS)
+bash test/release.sh
 # A separate synthetic client, only for the disposable emulator. Never distribute it.
-mkdir -p "$work/probe"
+mkdir -p "$work/probe" "$work/probe-assets"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=marker.invalid' \
+  -addext 'subjectAltName=DNS:marker.invalid' -keyout build/room.key \
+  -out "$work/probe-assets/room.crt" 2>/dev/null
+cp "$work/probe-assets/room.crt" build/room.crt
 javac --release 8 -classpath "$jar" -d "$work/probe" test/probe/Probe.java
-"$bt/aapt2" link -I "$jar" --manifest test/probe/AndroidManifest.xml -o "$work/test.apk"
+"$bt/aapt2" link -I "$jar" -A "$work/probe-assets" --manifest test/probe/AndroidManifest.xml -o "$work/test.apk"
 "$bt/d8" --min-api 29 --lib "$jar" --output "$work/probe" "$work"/probe/net/xsiar/fixture/*.class
 zip -q -X -j "$work/test.apk" "$work/probe/classes.dex"
 "$bt/zipalign" -f 4 "$work/test.apk" "$work/test-aligned.apk"
-"$bt/apksigner" sign --ks "$work/pilot.p12" --ks-pass env:PILOT_PASSWORD --out build/fixture.test "$work/test-aligned.apk"
+"$bt/apksigner" sign --ks "$work/test.p12" --ks-pass env:TEST_PASSWORD --out build/fixture.test "$work/test-aligned.apk"

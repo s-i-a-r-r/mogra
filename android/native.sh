@@ -13,6 +13,18 @@ git fetch -q --depth=1 https://github.com/heiher/hev-socks5-tunnel.git "$ref"
 git checkout -q --detach "$ref"
 git submodule update -q --init --recursive --depth 1
 git submodule status --recursive
+# Feed the pinned engine its YAML bytes directly instead of a filesystem path.
+# Stop the build if a dependency update changes this JNI entry point.
+python3 - <<'PATCH'
+from pathlib import Path
+p = Path('src/hev-jni.c')
+source = p.read_text()
+call = "hev_socks5_tunnel_main (tdata->path, tdata->fd);"
+if source.count(call) != 1:
+    raise SystemExit("Unexpected upstream JNI interface")
+p.write_text(source.replace(call, """hev_socks5_tunnel_main_from_str (
+        (const unsigned char *)tdata->path, strlen (tdata->path), tdata->fd);"""))
+PATCH
 mkdir -p "$work/assets/licenses"
 for project in . src/core third-part/{lwip,yaml,hev-task-system}; do
     license=$(find "$project" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'copying*' \) | head -1)

@@ -1,0 +1,38 @@
+# Production release checklist
+
+**Target · 0.3.0**　[Service CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) · [Android CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Stable releases](https://github.com/s-i-a-r-r/mogra/releases)
+
+A version in the source tree identifies the build target. Only a published GitHub release with its APK and checksum is intended for installation. The signing workflow requires owner approval. Routine Android builds keep test APKs on the runner.
+
+| Stage | Evidence required | Where to check |
+| --- | --- | --- |
+| 1 · Software | Both main workflows pass for the selected commit | [Test matrix](testing.md) |
+| 2 · Hardware | A physical ARM64 phone passes the checks below at that same revision | Repository variable `ANDROID_DEVICE_TESTED_SHA` |
+| 3 · Signing | Backed-up keystore, expected certificate and required reviewer | Protected `android-production` environment |
+| 4 · Distribution | Signed APK and SHA256SUMS downloaded again and compared | [Manual release workflow](../.github/workflows/android-release.yml) |
+| 5 · Python | Separate manual decision after a matching stable GitHub release | [PyPI workflow](../.github/workflows/publish.yml) |
+
+## Physical device test
+
+Use a dedicated phone, synthetic data and a network you control. Keep packet captures and device identifiers local. Record the exact commit, Android version, CPU architecture, scope, actions and observed results. Run `bash android/build.sh` from a clean checkout and install only the local test APK on that phone with `adb install android/build/emulator.apk`. Remove old test installations first if necessary. Test signing identities change on each build.
+
+| Check | Pass condition |
+| --- | --- |
+| Startup, denial and revocation | Pocket never indicates VPN active without permission. Verify the actual route before opening a sensitive app. Record when Android restores regular networking. |
+| Browser and one app | Use a real browser and a separate app. Only the chosen package uses the room. Test redirects, tabs, external handlers and cached names. |
+| System coverage | Verify both IP families, DNS and the upstream exclusion. Check for other traffic outside the intended scope. |
+| Local Tor and room | Reach a controlled HTTPS endpoint with certificate validation. Reject a wrong hostname. Exercise controlled v3 onion and native sites using private fixtures. |
+| Failures | Interrupt SSH or the provider, change networks, lock and resume the phone, and repeat start and stop. Check for direct fallback while the VPN is active. |
+| Local data | Check logs, recent apps, backups and crash handling for the synthetic password, names or browser data. |
+
+Stop on any unexplained traffic or failed check. After reviewing the evidence, a maintainer records the full 40-character commit in the repository variable. This is a human attestation. The workflow checks the revision and cannot verify the underlying physical observations. A different commit needs a new review.
+
+## Signing and publishing
+
+1. Use the repository's **android-production** environment. Restrict it to the `main` branch, require the owner's review and disable administrator bypass. Keep signing credentials separate from PyPI.
+2. Store `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` as environment secrets. Use the permanent Android app signing identity and maintain an independent encrypted backup. Never put keys or passwords in Git, issues, workflow inputs or chat.
+3. Set the environment variable `ANDROID_CERT_SHA256` to the independently verified public certificate SHA-256, with 64 hexadecimal characters and no separators. The signer compares it before signing and checks the finished APK again.
+4. Review the commit and test records. Choose **Release MOGRA Pocket** on main, enter the exact stable version and review the pending deployment. The build job has no signing credentials. The signing job has no repository write permission. The publication job receives the signed APK and digest.
+5. Check the release tag, version, SHA256SUMS and signer before distributing the link. Existing tags are rejected. Preserve the signing identity and increase Android versionCode on every update. If verification fails, stop distribution and investigate before authorizing another release.
+
+The build uses a separate random key only for testing. The protected signing step has no random-key fallback. An emulator pass does not establish hardware compatibility, device-wide leak prevention or anonymity. The Android client still needs a Tor provider or a forwarded room. Review [routing boundaries](android.md) before deployment.

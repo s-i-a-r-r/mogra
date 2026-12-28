@@ -1,6 +1,6 @@
 # MOGRA test results
 
-**0.3.0a4 · [Code under test][run] · 42 distinct methods**
+**[Recorded baseline][run] · 42 distinct methods**
 [Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas)
 
 | Target | Method results | Evidence |
@@ -142,7 +142,7 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 
 ## Android checks
 
-**[Passed on the Android 15 x86-64 emulator](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines. A [post-merge run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268786/job/161655230083) also encountered a missing UI dump during VPN activation. The harness retries a missing screen read without repeating a tap or relaxing network assertions.
+**[Earlier Android 15 x86-64 emulator pass](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines. A [post-merge run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268786/job/161655230083) also encountered a missing UI dump during VPN activation. The harness retries a missing screen read without repeating a tap or relaxing network assertions.
 
 [Android test workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Test program](../android/test/device.py) · [Install and debug](android.md)
 
@@ -150,17 +150,18 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 | --- | --- |
 | JVM | Two sessions get distinct credentials. The mock Tor endpoint receives a domain name. Plaintext fails on the public route. |
 | Packaging | DEX defines the VPN adapter. APK signature and alignment verify. Both 64-bit libraries are present. |
+| Release policy | Refuse a wrong signer, missing key, pre-release version and absent or stale device approval. See [production checklist](production.md). |
 | Manual SOCKS | The emulator accepts the session password, refuses incorrect credentials, UDP, literal IPs and port 80, and transfers the synthetic marker. |
 | Upstream loss | The next request fails. Stop returns to idle. An unavailable port cannot start a new session. |
 | One app | A separate test UID obtains a synthetic DNS mapping, opens TCP through the VPN and receives the mock room's reply. |
 | Browser | A test HTTPS handler selected in the browser picker repeats the exchange. This does not exercise a full browser. |
 | System-wide | The test UID repeats the exchange while Settings stands in for the excluded upstream app. This does not verify all system traffic. |
 
-The first emulator run that reached VPN consent [caught a missing class](https://github.com/s-i-a-r-r/mogra/actions/runs/52270981639/job/161647652442). The build now includes the native adapter’s Java package and inspects class definitions before signing. The emulator uses a six-byte TLS prefix fixture. It does not perform a real HTTPS handshake. Android test results appear separately from the 42 Python methods.
+The first emulator run that reached VPN consent [caught a missing class](https://github.com/s-i-a-r-r/mogra/actions/runs/52270981639/job/161647652442). The build now includes the native adapter’s Java package and inspects class definitions before signing. The manual SOCKS test uses a six-byte TLS prefix. The new VPN fixtures require a full HTTPS exchange with a temporary certificate for marker.invalid, hostname checking and a known response. The temporary trust store belongs only to the test app. Android test results appear separately from the 42 Python methods.
 
 ## Package checks
 
-**0.3.0a4** · See the platform jobs above for install checks. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
+**0.3.0 release target** · See the platform jobs above for install checks. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
 
 ### Historical package run · 0.3.0a3
 
@@ -199,12 +200,12 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230370
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230723
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230722
-[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230982
-[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230699
-[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230702
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660519744
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520239
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520510
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520359
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520290
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520297
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744

@@ -20,8 +20,14 @@ jobs:
       - name: Check version and build clean distributions
         env:
           VERSION: ${{ inputs.version }}
+          DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -c 'import os, tomllib; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == os.environ["VERSION"]'
+          set -euo pipefail
+          python3 android/release_check.py "$VERSION" "$GITHUB_SHA" "$DEVICE_SHA"
+          gh release view "v$VERSION" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)" = "$GITHUB_SHA"
+          unset GH_TOKEN
           python3 -m venv /tmp/build
           /tmp/build/bin/pip install build twine
           /tmp/build/bin/python -m build

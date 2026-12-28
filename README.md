@@ -1,6 +1,6 @@
 ![MOGRA · Route selected apps through Tor and I2P](docs/assets/mogra-banner.svg)
 
-**0.3.0a4 · Alpha**　[Install](#quick-start) · [Choose apps](#choose-your-apps) · [Platforms](#platforms) · [Tests](#test-results) · [Debug](#debug-a-connection) · [Publish a site](#publish-a-site)
+**0.3.0 · Release target**　[Production checklist](docs/production.md)　[Install](#quick-start) · [Choose apps](#choose-your-apps) · [Platforms](#platforms) · [Tests](#test-results) · [Debug](#debug-a-connection) · [Publish a site](#publish-a-site)
 
 MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and onion services through Tor. Native `.xsmog` sites use I2P and XSIAR. You can use your own routers, run a managed Linux room or reach that room over SSH.
 
@@ -8,9 +8,11 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 
 ## Android · MOGRA Pocket
 
-[Get a pilot APK](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Setup and troubleshooting](docs/android.md) · [Test evidence](docs/testing.md)
+[Stable releases](https://github.com/s-i-a-r-r/mogra/releases) · [Setup and troubleshooting](docs/android.md) · [Test evidence](docs/testing.md)
 
 ![Choose coverage, a route and destinations](docs/assets/pocket.svg)
+
+**Distribution requires a permanent signer and physical device checks.** Only install a signed APK listed in GitHub Releases. Earlier test builds use disposable signing keys.
 
 **Android 10+ · ARM64 or x86-64.** Start a local Tor SOCKS provider or forward a private Linux room first. Pick a route and coverage, then tap **Start proxy**. Approve Android’s VPN prompt for browser, app or system coverage. Manual SOCKS5 also works with compatible apps.
 
@@ -42,9 +44,9 @@ System-wide covers the current Android profile with an explicit upstream-app exc
 | Platform | What runs here | Verified for this build |
 | --- | --- | --- |
 | Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [42/42 and private network labs](docs/testing.md) |
-| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230699) |
-| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847/job/161655230702) |
-| Android | [Pocket APK](docs/android.md) and [experimental Termux command line](docs/apps.md#android-command-line) | [Pocket pilot and coverage limits](docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452) · Physical phones untested. |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520290) |
+| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520297) |
+| Android | [Pocket APK](docs/android.md) and [experimental Termux command line](docs/apps.md#android-command-line) | [Coverage limits](docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864262/job/161660518462) · Physical phones untested. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](docs/apps.md)
 
@@ -148,7 +150,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268847) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
 | Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |

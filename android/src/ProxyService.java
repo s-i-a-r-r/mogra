@@ -78,9 +78,8 @@ public final class ProxyService extends android.net.VpnService {
                     bridge.start();
                     if (scope != 0) {
                         try {
-                            vpn = new Tunnel(this);
+                            vpn = new Tunnel();
                             vpn.start(new Builder(),bridge,scope,pkg);
-                            main.postDelayed(() -> { if (!destroyed) vpn.forget(); },3000);
                         } catch (Exception | LinkageError failure) {
                             error = "VPN failed at "+(vpn==null ? "library" : vpn.stage)
                                     +" ("+failure.getClass().getSimpleName()+").";

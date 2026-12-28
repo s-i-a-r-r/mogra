@@ -193,3 +193,25 @@ jobs:
           mogra-client --help
           mogra connect --help
           python -c "from mogra import native"
+  package:
+    name: Verify distributions without publishing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build, check, install and exercise wheel outside source tree
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/packaging
+          /tmp/packaging/bin/pip install build twine
+          /tmp/packaging/bin/python -m build
+          /tmp/packaging/bin/twine check --strict dist/*
+          sudo install -d -m 0755 /run/sshd
+          python3 -m venv /tmp/installed
+          /tmp/installed/bin/pip install dist/*.whl
+          /tmp/installed/bin/pip check
+          test -s /tmp/installed/share/man/man1/mogra.1
+          cd /tmp
+          /tmp/installed/bin/python "$GITHUB_WORKSPACE/tests/ci_suite.py" wheel
