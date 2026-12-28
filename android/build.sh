@@ -30,9 +30,13 @@ out=build/emulator.apk
 "$bt/zipalign" -c 4 "$out"
 bash test/release.sh
 # A separate synthetic client, only for the disposable emulator. Never distribute it.
-mkdir -p "$work/probe"
+mkdir -p "$work/probe" "$work/probe-assets"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=marker.invalid' \
+  -addext 'subjectAltName=DNS:marker.invalid' -keyout build/room.key \
+  -out "$work/probe-assets/room.crt" 2>/dev/null
+cp "$work/probe-assets/room.crt" build/room.crt
 javac --release 8 -classpath "$jar" -d "$work/probe" test/probe/Probe.java
-"$bt/aapt2" link -I "$jar" --manifest test/probe/AndroidManifest.xml -o "$work/test.apk"
+"$bt/aapt2" link -I "$jar" -A "$work/probe-assets" --manifest test/probe/AndroidManifest.xml -o "$work/test.apk"
 "$bt/d8" --min-api 29 --lib "$jar" --output "$work/probe" "$work"/probe/net/xsiar/fixture/*.class
 zip -q -X -j "$work/test.apk" "$work/probe/classes.dex"
 "$bt/zipalign" -f 4 "$work/test.apk" "$work/test-aligned.apk"

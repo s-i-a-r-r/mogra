@@ -9,7 +9,7 @@
 <g transform="translate(62 57)"><use href="#petal"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(270)"/><circle r="6" fill="#ffcc7d"/></g>
 <g font-family="system-ui,sans-serif" fill="#f3faf7">
 <text x="112" y="66" font-weight="700" font-size="33">MOGRA Pocket</text>
-<text x="992" y="61" text-anchor="end" font-size="17" fill="#78e3c6" letter-spacing="3">ANDROID   /   PILOT 01</text>
+<text x="992" y="61" text-anchor="end" font-size="17" fill="#78e3c6" letter-spacing="3">ANDROID   /   POCKET</text>
 <path d="M40 100H1000" stroke="#396063"/>
 <g font-size="16" font-weight="bold" fill="#78e3c6" letter-spacing="2"><text x="42" y="139">01   COVERAGE</text><text x="363" y="139">02   ROUTE</text><text x="683" y="139">03   DESTINATIONS</text></g>
 <g stroke="#4f8281" stroke-width="2" fill="none"><path d="M256 244H314V185H356M314 244H356M314 244V303H356M618 185H665M618 244H665M618 303H665"/></g>

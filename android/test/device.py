@@ -2,6 +2,7 @@
 import concurrent.futures
 import re
 import socket
+import ssl
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -139,11 +140,15 @@ def vpn_room(server):
                 if head + exact(s, head[-1]+2) != request:
                     continue
                 s.sendall(ok)
-                assert exact(s, 6) == marker
-                s.sendall(b"fixture")
-                return
             except (OSError, EOFError):
                 continue
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain("build/room.crt", "build/room.key")
+            with ctx.wrap_socket(s, server_side=True) as tls:
+                expected = b"GET / HTTP/1.0\r\nHost: marker.invalid\r\n\r\n"
+                assert exact(tls, len(expected)) == expected
+                tls.sendall(b"HTTP/1.0 200 OK\r\nContent-Length: 9\r\n\r\nfixture\r\n")
+            return
     raise AssertionError("No fixture request")
 
 
@@ -165,7 +170,7 @@ def vpn_test(scope, pkg, consent):
         adb("am", "start", "-W", "-f", "0x00020000", "-n", "net.xsiar.mogra/.MainActivity")
         find("Stop proxy", True)
         find("Stopped")
-        print("PASS:", scope, "VPN, mapped DNS, request and reply, shutdown")
+        print("PASS:", scope, "VPN, mapped DNS, verified HTTPS, shutdown")
 
 
 vpn_test("One app", "net.xsiar.fixture", True)

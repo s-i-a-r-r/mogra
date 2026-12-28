@@ -1,10 +1,10 @@
-# MOGRA Pocket · Android pilot
+# MOGRA Pocket · Android client
 
 ![Choose coverage, then a route](assets/pocket.svg)
 
-[APK builds](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Source](../android) · [Tests](testing.md) · [Termux alternative](apps.md#android-command-line)
+[Stable releases](https://github.com/s-i-a-r-r/mogra/releases) · [Production checklist](production.md) · [Source](../android) · [Tests](testing.md) · [Termux alternative](apps.md#android-command-line)
 
-**Requires Android 10+ on arm64 or x86-64 and an existing upstream.** Pocket is a local routing client. It has no embedded Tor, SSH, I2P or XSIAR engine. Use a test phone first. For GitHub downloads, select a successful run, download **MOGRA-Pocket**, extract the ZIP and compare the APK with `SHA256SUMS`. Only install a build from a source you trust. Each pilot build has a disposable signing key, so installing a different build requires removing the earlier one. No Play Store or PyPI release is required.
+**Requires Android 10+ on arm64 or x86-64 and an existing upstream.** Pocket is a local routing client. It has no embedded Tor, SSH, I2P or XSIAR engine. Install only from a published stable GitHub release. Check the APK against its SHA256SUMS and the trusted signing certificate. Earlier CI builds used disposable signing keys and require removal before a production installation. A missing release means there is no approved APK to install.
 
 ## 1 · Choose a route
 
@@ -49,7 +49,7 @@ Press **Start proxy** and approve Android’s VPN request for the first three op
 | --- | --- |
 | Upstream unavailable | Start the provider first. Check the port, authentication mode and SSH session. Pocket probes only loopback. |
 | Port 17650 is busy | Stop the conflicting proxy. The SSH forward on the phone belongs on 17652. |
-| VPN failed at library | Install an APK from a successful Pocket workflow with the matching CPU architecture. |
+| VPN failed at library | Use the signed release with the matching CPU architecture. |
 | VPN failed at interface | Check Android VPN permission and conflicting always-on settings. |
 | VPN active, site fails | Check proxy DNS or the VPN DNS path. Strict private DNS, encrypted DNS, cached IPs, literal addresses, UDP/QUIC and non-HTTPS public connections can fail. Restart the chosen app after connecting. |
 | Wrong browser or app | Stop, choose coverage again and confirm the package name. In system mode select the upstream provider as the exclusion. |
@@ -60,4 +60,4 @@ Press **Start proxy** and approve Android’s VPN request for the first three op
 
 ## Build and inspect
 
-Run `bash android/build.sh` on Linux with JDK 17, zip, OpenSSL, Git and Android SDK platform 35, Build Tools 35.0.0, NDK 28.2.13676358 and `sdkmanager` on PATH. Set `ANDROID_HOME`. The [workflow](../.github/workflows/android.yml) checks the signature and alignment, then runs a separate test APK on Android 15. The test APK is excluded from the download. The [native build](../android/native.sh) pins [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel/tree/b6a06542a08ab274074513228b8cb59bb03411eb) and its submodules. License files are included under `assets/licenses`. The temporary VPN configuration includes the session password in the app-private no-backup directory. Pocket requests deletion after startup and on shutdown. A crash may leave the file behind.
+Run `bash android/build.sh` on Linux with JDK 17, zip, OpenSSL, Git and Android SDK platform 35, Build Tools 35.0.0, NDK 28.2.13676358 and `sdkmanager` on PATH. Set `ANDROID_HOME`. The [workflow](../.github/workflows/android.yml) checks the signature and alignment, then runs a separate test APK on Android 15. Test APKs remain on the runner. The [native build](../android/native.sh) pins [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel/tree/b6a06542a08ab274074513228b8cb59bb03411eb) and its submodules. License files are included under `assets/licenses`. The JNI adapter passes the configuration directly to the engine in memory. Session credentials may remain in process memory. The application no longer writes a VPN session file.

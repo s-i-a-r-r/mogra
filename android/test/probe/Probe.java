@@ -6,7 +6,9 @@ import android.os.Bundle;
 import android.widget.TextView;
 import java.io.*;
 import java.net.*;
-import java.util.Arrays;
+import java.security.KeyStore;
+import java.security.cert.CertificateFactory;
+import javax.net.ssl.*;
 
 public final class Probe extends Activity {
     @Override public void onCreate(Bundle state) {
@@ -25,10 +27,27 @@ public final class Probe extends Activity {
                 try (Socket s = new Socket()) {
                     s.connect(new InetSocketAddress(address,443),6000);
                     s.setSoTimeout(8000);
-                    s.getOutputStream().write(new byte[]{22,3,1,0,1,1});
-                    byte[] reply=new byte[7];
-                    new DataInputStream(s.getInputStream()).readFully(reply);
-                    if (!Arrays.equals(reply,"fixture".getBytes("US-ASCII"))) throw new IOException();
+                    KeyStore trust = KeyStore.getInstance(KeyStore.getDefaultType());
+                    trust.load(null, null);
+                    try (InputStream in=getAssets().open("room.crt")) {
+                        trust.setCertificateEntry("room",CertificateFactory.getInstance("X.509").generateCertificate(in));
+                    }
+                    TrustManagerFactory tm=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+                    tm.init(trust);
+                    SSLContext ctx=SSLContext.getInstance("TLS");
+                    ctx.init(null,tm.getTrustManagers(),null);
+                    try (SSLSocket tls=(SSLSocket)ctx.getSocketFactory().createSocket(s,"marker.invalid",443,true)) {
+                        SSLParameters params=tls.getSSLParameters();
+                        params.setEndpointIdentificationAlgorithm("HTTPS");
+                        tls.setSSLParameters(params);
+                        tls.startHandshake();
+                        tls.getOutputStream().write("GET / HTTP/1.0\r\nHost: marker.invalid\r\n\r\n".getBytes("US-ASCII"));
+                        BufferedReader lines=new BufferedReader(new InputStreamReader(tls.getInputStream(),"US-ASCII"));
+                        if (!"HTTP/1.0 200 OK".equals(lines.readLine()) ||
+                                !"Content-Length: 9".equals(lines.readLine()) ||
+                                !"".equals(lines.readLine()) || !"fixture".equals(lines.readLine()))
+                            throw new IOException("Unexpected HTTPS reply");
+                    }
                 }
                 runOnUiThread(() -> text.setText("Marker received"));
             } catch (Exception e) {
