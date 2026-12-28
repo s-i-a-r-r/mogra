@@ -32,6 +32,24 @@ Use a dedicated phone, synthetic data and a network you control. Keep packet cap
 
 Stop on any unexplained traffic or failed check. After reviewing the evidence, a maintainer records the full 40-character commit in the repository variable. This is a human attestation. The workflow checks the revision and cannot verify the underlying physical observations. A different commit needs a new review.
 
+## First Android signing key
+
+Create the identity on a trusted machine with Python 3.11+, JDK 17 and the GitHub CLI. The computer that holds the backup can be different from the phone used for testing. Use the project root and a new directory outside the checkout.
+
+```sh
+python3 android/setup_signing.py create "$HOME/mogra-signing"
+```
+
+Choose a unique random password of at least 20 printable ASCII characters. Store it in a password manager. Back up `mogra-pocket.p12` to a separate encrypted drive, then verify the public certificate fingerprint. Keep the keystore and password out of chat, Git and Actions logs.
+
+```sh
+keytool -list -v -keystore "$HOME/mogra-signing/mogra-pocket.p12" -alias mogra-pocket
+gh auth status
+python3 android/setup_signing.py provision "$HOME/mogra-signing/mogra-pocket.p12" /path/to/backup/mogra-pocket.p12
+```
+
+Replace the last path with the mounted backup. Verify the GitHub account and the approved production environment first. The helper compares the files and tests the restored private key locally. After you confirm the certificate, it sends the four secrets and public certificate digest to `s-i-a-r-r/mogra` in `android-production`. It stops if signing settings exist. Run this once with exclusive admin access. If an upload is interrupted, inspect the environment for partial configuration and finish with the same identity. Do not generate another key. Device approval and publication remain separate.
+
 ## Signing and publishing
 
 1. Use the repository's **android-production** environment. Restrict it to the `main` branch, require the owner's review and disable administrator bypass. Keep signing credentials separate from PyPI.

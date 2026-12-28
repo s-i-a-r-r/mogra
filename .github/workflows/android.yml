@@ -17,6 +17,8 @@ jobs:
           persist-credentials: false
       - name: Reject prereleases and stale device results
         run: python3 android/test/policy.py -v
+      - name: Exercise disposable key setup with GitHub writes mocked
+        run: python3 android/test/setup.py -v
       - name: Test bridge, packaging and signing checks
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"

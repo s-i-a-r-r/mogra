@@ -65,3 +65,35 @@ jobs:
           name: distributions
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+  verify:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distributions
+          path: dist/
+      - name: Compare published PyPI file hashes to the tested artifacts
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, time, urllib.error, urllib.request
+          files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("dist").iterdir()}
+          url = "https://pypi.org/pypi/mogra-service/" + os.environ["VERSION"] + "/json"
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=10) as response:
+                      release = json.load(response)
+                  actual = {r["filename"]: r["digests"]["sha256"] for r in release["urls"] if not r["yanked"]}
+                  if len(files) == 2 and actual == files:
+                      print("Verified Python wheel and source archive on PyPI")
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+              time.sleep(5)
+          else:
+              raise SystemExit("PyPI file hashes could not be confirmed. Check the release before retrying.")
+          PY
