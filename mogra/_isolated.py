@@ -72,7 +72,10 @@ async def main(firefox, *options):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     folder = Path.home() / "profile"
     folder.mkdir(mode=0o700)
-    async with await asyncio.start_server(forward, "127.0.0.1", 0) as gateway:
+    # Every application has a separate loopback interface. A known port lets
+    # applications with their own proxy dialog use the same isolated listener.
+    bind_port = 17650 if firefox == "--app" else 0
+    async with await asyncio.start_server(forward, "127.0.0.1", bind_port) as gateway:
         port = gateway.sockets[0].getsockname()[1]
         if firefox == "--app":
             app = await asyncio.create_subprocess_exec(*options, env=application_env(port))

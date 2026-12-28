@@ -62,8 +62,31 @@ async def serve(tor, sam, listen):
         await server.serve_forever()
 
 
+async def greeting(listen):
+    """Check the SOCKS method reply without naming a destination."""
+    async with asyncio.timeout(4):
+        reader, writer = await asyncio.open_connection("127.0.0.1", port(listen))
+        try:
+            writer.write(b"\x05\x01\x00")
+            await writer.drain()
+            check(await reader.readexactly(2) == b"\x05\x00", "Unexpected SOCKS greeting")
+        finally:
+            writer.close()
+
+
+def doctor(listen):
+    try:
+        asyncio.run(greeting(listen))
+    except (OSError, EOFError, ValueError):
+        print("SOCKS5 unavailable. Check the local port and room or SSH session.", file=sys.stderr)
+        return 1
+    print("SOCKS5 answered on loopback. No site requested. Upstream and app routing untested.")
+    return 0
+
+
 def arguments(parser):
     modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--check", action="store_true", help="Test only the local SOCKS greeting")
     modes.add_argument("--tor-port", type=int, help="Local Tor SOCKS port with IsolateSOCKSAuth")
     modes.add_argument("--ssh", help="Forward a Linux room from [user@]host with OpenSSH")
     parser.add_argument("--listen-port", type=int, default=17650)
@@ -81,6 +104,9 @@ def run(args):
         return subprocess.run(command).returncode
     check(all(x is None for x in (args.remote_port, args.identity, args.ssh_port)),
           "Remote options require --ssh")
+    if args.check:
+        check(args.sam_port is None, "Do not supply SAM in check mode")
+        return doctor(args.listen_port)
     asyncio.run(serve(args.tor_port, args.sam_port, args.listen_port))
     return 0
 

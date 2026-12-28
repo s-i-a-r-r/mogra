@@ -118,12 +118,16 @@ def main(argv=None):
     pub.add_argument("--site-port", type=int, default=80)
     ops.add_parser("check-profile").add_argument("json", type=Path)
     from . import client
+    ops.add_parser("doctor", help="Check SOCKS on loopback without a site request").add_argument(
+        "--listen-port", default=17650, type=int)
     client.arguments(ops.add_parser("connect", help="Connect via local routers or your own Linux room"))
-    if sys.platform.startswith("linux") and args[:1] != ["connect"]:
+    if sys.platform.startswith("linux") and args[:1] not in (["connect"], ["doctor"]):
         from . import iplink
         iplink.arguments(ops)
     parsed = p.parse_args(args)
     try:
+        if parsed.op == "doctor":
+            return client.doctor(parsed.listen_port)
         if parsed.op == "connect":
             return client.run(parsed)
         check(sys.platform.startswith("linux"), "Use mogra connect on this platform")

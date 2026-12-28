@@ -87,3 +87,15 @@ class Client(unittest.IsolatedAsyncioTestCase):
         await self.router.wait_closed()
         self.assertEqual(await self.request(), 1)
         self.assertTrue(self.seen.empty())
+
+    async def test_doctor(self):
+        await client.greeting(self.port)
+        self.assertTrue(self.seen.empty())
+        async def wrong(reader, writer):
+            await reader.readexactly(3)
+            writer.write(b"NO")
+            await writer.drain()
+            writer.close()
+        async with await asyncio.start_server(wrong, "127.0.0.1", 0) as fake:
+            with self.assertRaises(ValueError):
+                await client.greeting(fake.sockets[0].getsockname()[1])
