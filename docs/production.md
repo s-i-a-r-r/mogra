@@ -2,6 +2,12 @@
 
 **Target · 0.3.0**　[Service CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) · [Android CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Stable releases](https://github.com/s-i-a-r-r/mogra/releases)
 
+## Python service
+
+The [PyPI workflow](../.github/workflows/publish.yml) ships the Python service and CLI independently. Select `main` and enter the stable version in `pyproject.toml`. The workflow checks the current revision against service CI, builds the source archive and wheel, runs strict metadata checks, installs the wheel and tests it outside the checkout. The `pypi` job uses Trusted Publishing. Verify both file hashes against the build log on [PyPI](https://pypi.org/project/mogra-service/). No Android APK or signing secret is needed for this job.
+
+## Android release
+
 A version in the source tree identifies the build target. Only a published GitHub release with its APK and checksum is intended for installation. The signing workflow requires owner approval. Routine Android builds keep test APKs on the runner.
 
 | Stage | Evidence required | Where to check |
@@ -10,7 +16,6 @@ A version in the source tree identifies the build target. Only a published GitHu
 | 2 · Hardware | A physical ARM64 phone passes the checks below at that same revision | Repository variable `ANDROID_DEVICE_TESTED_SHA` |
 | 3 · Signing | Backed-up keystore, expected certificate and required reviewer | Protected `android-production` environment |
 | 4 · Distribution | Signed APK and SHA256SUMS downloaded again and compared | [Manual release workflow](../.github/workflows/android-release.yml) |
-| 5 · Python | Separate manual decision after a matching stable GitHub release | [PyPI workflow](../.github/workflows/publish.yml) |
 
 ## Physical device test
 
@@ -26,6 +31,24 @@ Use a dedicated phone, synthetic data and a network you control. Keep packet cap
 | Local data | Check logs, recent apps, backups and crash handling for the synthetic password, names or browser data. |
 
 Stop on any unexplained traffic or failed check. After reviewing the evidence, a maintainer records the full 40-character commit in the repository variable. This is a human attestation. The workflow checks the revision and cannot verify the underlying physical observations. A different commit needs a new review.
+
+## First Android signing key
+
+Create the identity on a trusted machine with Python 3.11+, JDK 17 and the GitHub CLI. The computer that holds the backup can be different from the phone used for testing. Use the project root and a new directory outside the checkout.
+
+```sh
+python3 android/setup_signing.py create "$HOME/mogra-signing"
+```
+
+Choose a unique random password of at least 20 printable ASCII characters. Store it in a password manager. Back up `mogra-pocket.p12` to a separate encrypted drive, then verify the public certificate fingerprint. Keep the keystore and password out of chat, Git and Actions logs.
+
+```sh
+keytool -list -v -keystore "$HOME/mogra-signing/mogra-pocket.p12" -alias mogra-pocket
+gh auth status
+python3 android/setup_signing.py provision "$HOME/mogra-signing/mogra-pocket.p12" /path/to/backup/mogra-pocket.p12
+```
+
+Replace the last path with the mounted backup. Verify the GitHub account and the approved production environment first. The helper compares the files and tests the restored private key locally. After you confirm the certificate, it sends the four secrets and public certificate digest to `s-i-a-r-r/mogra` in `android-production`. It stops if signing settings exist. Run this once with exclusive admin access. If an upload is interrupted, inspect the environment for partial configuration and finish with the same identity. Do not generate another key. Device approval and publication remain separate.
 
 ## Signing and publishing
 

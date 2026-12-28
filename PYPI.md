@@ -1,12 +1,12 @@
 ![MOGRA · Route selected apps through Tor and I2P](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/mogra-banner.svg)
 
-**0.3.0 · Release target**　[Production checklist](https://github.com/s-i-a-r-r/mogra/blob/main/docs/production.md)　[Install](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start) · [Choose apps](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#choose-your-apps) · [Platforms](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#platforms) · [Tests](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#test-results) · [Debug](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#debug-a-connection) · [Publish a site](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site)
+**Python service · 0.3.0**　[Production checklist](https://github.com/s-i-a-r-r/mogra/blob/main/docs/production.md)　[Install](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start) · [Choose apps](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#choose-your-apps) · [Platforms](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#platforms) · [Tests](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#test-results) · [Debug](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#debug-a-connection) · [Publish a site](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site)
 
 MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and onion services through Tor. Native `.xsmog` sites use I2P and XSIAR. You can use your own routers, run a managed Linux room or reach that room over SSH.
 
 ![App selection, local routers, private SSH host and destinations](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/apps.svg)
 
-## Android · MOGRA Pocket
+## Android · MOGRA Pocket (separate download)
 
 [Stable releases](https://github.com/s-i-a-r-r/mogra/releases) · [Setup and troubleshooting](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Test evidence](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md)
 

@@ -201,6 +201,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify stable service release policy
+        run: python3 .github/scripts/test_service_release.py -v
       - name: Build, check, install and exercise wheel outside source tree
         run: |
           set -euo pipefail

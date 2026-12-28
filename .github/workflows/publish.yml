@@ -13,6 +13,9 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' && github.repository == 's-i-a-r-r/mogra'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -20,18 +23,22 @@ jobs:
       - name: Check version and build clean distributions
         env:
           VERSION: ${{ inputs.version }}
-          DEVICE_SHA: ${{ vars.ANDROID_DEVICE_TESTED_SHA }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 android/release_check.py "$VERSION" "$GITHUB_SHA" "$DEVICE_SHA"
-          gh release view "v$VERSION" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)" = "$GITHUB_SHA"
+          python3 .github/scripts/check_service.py "$VERSION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          status=$(gh run list --workflow mogra.yml --branch main --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+          test "$status" = "success" || { echo "Service CI must pass on this commit"; exit 1; }
           unset GH_TOKEN
           python3 -m venv /tmp/build
           /tmp/build/bin/pip install build twine
           /tmp/build/bin/python -m build
           /tmp/build/bin/twine check --strict dist/*
+          test -s "dist/mogra_service-$VERSION-py3-none-any.whl"
+          test -s "dist/mogra_service-$VERSION.tar.gz"
+          test "$(find dist -type f | wc -l)" -eq 2
+          sha256sum dist/*
       - name: Test installed wheel with local fixtures
         run: |
           sudo install -d -m 0755 /run/sshd
@@ -58,3 +65,35 @@ jobs:
           name: distributions
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+  verify:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distributions
+          path: dist/
+      - name: Compare published PyPI file hashes to the tested artifacts
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, time, urllib.error, urllib.request
+          files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("dist").iterdir()}
+          url = "https://pypi.org/pypi/mogra-service/" + os.environ["VERSION"] + "/json"
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=10) as response:
+                      release = json.load(response)
+                  actual = {r["filename"]: r["digests"]["sha256"] for r in release["urls"] if not r["yanked"]}
+                  if len(files) == 2 and actual == files:
+                      print("Verified Python wheel and source archive on PyPI")
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+              time.sleep(5)
+          else:
+              raise SystemExit("PyPI file hashes could not be confirmed. Check the release before retrying.")
+          PY
