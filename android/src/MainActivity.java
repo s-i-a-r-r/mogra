@@ -23,9 +23,15 @@ public final class MainActivity extends Activity {
     private TextView state, note, key, counts;
     private EditText port;
     private boolean visible;
+    private String lastStatus="";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable update = new Runnable() {
-        public void run() { render(); handler.postDelayed(this,500); }
+        public void run() {
+            Bridge b=ProxyService.current;
+            String status=ProxyService.error+"/"+ProxyService.starting+"/"+(b==null ? "-" : b.opened.get()+"/"+b.refused.get());
+            if (!lastStatus.equals(status)) { lastStatus=status; render(); }
+            handler.postDelayed(this,500);
+        }
     };
 
     int dp(int v) { return Math.round(v*getResources().getDisplayMetrics().density); }

@@ -5,11 +5,18 @@ cd "$(dirname "$0")"
 image='system-images;android-35;google_apis;x86_64'
 sudo chown "$USER" /dev/kvm
 sdkmanager 'emulator' "$image" >/dev/null
-echo no | avdmanager create avd -f -n pocket -k "$image" -d pixel_6
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd -f -n pocket -k "$image" -p "$ANDROID_AVD_HOME/pocket.avd"
+test -s "$ANDROID_AVD_HOME/pocket.avd/config.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s/pocket.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/pocket.ini"
+"$ANDROID_HOME/emulator/emulator" -list-avds | grep -x pocket
 adb start-server
 "$ANDROID_HOME/emulator/emulator" -avd pocket -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics -cores 2 -memory 2048 >"$RUNNER_TEMP/boot.log" 2>&1 &
+export EMU_PID=$!
 trap 'adb emu kill || true' EXIT
-timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 2; done' || { tail -30 "$RUNNER_TEMP/boot.log"; exit 1; }
+timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do kill -0 "$EMU_PID" || exit 1; sleep 2; done' || { tail -30 "$RUNNER_TEMP/boot.log"; exit 1; }
 adb shell input keyevent 82
 adb shell wm size 1080x2400
 adb shell wm density 320
@@ -23,4 +30,7 @@ adb reverse tcp:17652 tcp:17652
 adb forward tcp:17650 tcp:17650
 adb shell settings put global private_dns_mode off
 adb shell am start -W -n net.xsiar.mogra/.MainActivity
-python3 test/device.py
+python3 -u test/device.py || {
+  adb logcat -b crash -d -t 60 | grep -E 'FATAL EXCEPTION|net.xsiar.mogra|Caused by|AndroidRuntime: java' || true
+  exit 1
+}
