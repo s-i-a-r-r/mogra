@@ -22,10 +22,11 @@ zip -q -X -j "$work/app.apk" "$work/dex/classes.dex"
 (cd "$work" && zip -q -X -r app.apk lib assets)
 "$bt/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
 cp "$work/aligned.apk" build/aligned.bin
+python3 verify_input.py build/aligned.bin
 export TEST_PASSWORD=$(openssl rand -hex 24)
 keytool -genkeypair -keystore "$work/test.p12" -alias test -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=MOGRA local tests only" -storepass:env TEST_PASSWORD
 out=build/emulator.apk
-"$bt/apksigner" sign --ks "$work/test.p12" --ks-pass env:TEST_PASSWORD --out "$out" "$work/aligned.apk"
+"$bt/apksigner" sign --ks "$work/test.p12" --ks-pass env:TEST_PASSWORD --out "$out" build/aligned.bin
 "$bt/apksigner" verify --verbose --print-certs "$out"
 "$bt/zipalign" -c 4 "$out"
 bash test/release.sh

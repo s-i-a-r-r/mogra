@@ -16,7 +16,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Reject prereleases and stale device results
-        run: python3 android/test/policy.py -v
+        run: |
+          python3 android/test/policy.py -v
+          python3 android/test/package.py -v
       - name: Exercise disposable key setup with GitHub writes mocked
         run: python3 android/test/setup.py -v
       - name: Test bridge, packaging and signing checks
@@ -32,17 +34,9 @@ jobs:
       - name: Check the unsigned package for both production architectures
         run: |
           set -euo pipefail
+          python3 android/verify_input.py android/build/aligned.bin
           cd android/build
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 aligned.bin
-          unzip -tq aligned.bin
-          unzip -Z1 aligned.bin > inventory.txt
-          for abi in arm64-v8a x86_64; do
-            grep -Fx "lib/$abi/libhev-socks5-tunnel.so" inventory.txt
-          done
-          if grep -Ei '(^META-INF/.*\.(RSA|DSA|EC|SF)$|\.(jks|p12|key|crt|keystore|apk)$)' inventory.txt; then
-            echo "Unexpected signing or test files in the package"
-            exit 1
-          fi
           sha256sum aligned.bin | tee SHA256SUMS
           echo "$GITHUB_SHA" > REVISION
       - name: Stage only unsigned input from main for inspection

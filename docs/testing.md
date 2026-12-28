@@ -149,10 +149,14 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 | Check | Required result |
 | --- | --- |
 | JVM | Two sessions get distinct credentials. The mock Tor endpoint receives a domain name. Plaintext fails on the public route. |
-| Packaging | DEX defines the VPN adapter. APK signature and alignment verify. Both 64-bit libraries are present. |
+| Packaging | DEX defines the VPN adapter. APK signature and alignment verify. The unsigned package contains both 64-bit libraries and only expected files. |
+| Signing input | A missing component, unexpected file, duplicate entry or invalid path fails inspection. Recheck the downloaded package and digest before accessing signing secrets. |
 | Release policy | Refuse a wrong signer, missing key, pre-release version and absent or stale device approval. See [production checklist](production.md). |
 | Manual SOCKS | The emulator accepts the session password, refuses incorrect credentials, UDP, literal IPs and port 80, and transfers the synthetic marker. |
 | Upstream loss | The next request fails. Stop returns to idle. An unavailable port cannot start a new session. |
+| Restart | The previous password fails on a restarted listener. The new password succeeds. |
+| Permission denied | Cancel the VPN prompt, check for stopped state and watch the controlled room for an unexpected connection. |
+| VPN routes | The test app sees default IPv4 and IPv6 routes and only the configured DNS server in each VPN scope. This inspects routing configuration, not packet delivery on both families. |
 | One app | A separate test UID obtains a synthetic DNS mapping, opens TCP through the VPN and receives the mock room's reply. |
 | Browser | A test HTTPS handler selected in the browser picker repeats the exchange. This does not exercise a full browser. |
 | System-wide | The test UID repeats the exchange while Settings stands in for the excluded upstream app. This does not verify all system traffic. |
