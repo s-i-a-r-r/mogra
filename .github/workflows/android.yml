@@ -27,3 +27,30 @@ jobs:
           bash android/build.sh
       - name: Install and exercise the APK on Android 15
         run: bash android/emulator.sh
+      - name: Check the unsigned package for both production architectures
+        run: |
+          set -euo pipefail
+          cd android/build
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 aligned.bin
+          unzip -tq aligned.bin
+          unzip -Z1 aligned.bin > inventory.txt
+          for abi in arm64-v8a x86_64; do
+            grep -Fx "lib/$abi/libhev-socks5-tunnel.so" inventory.txt
+          done
+          if grep -Ei '(^META-INF/.*\.(RSA|DSA|EC|SF)$|\.(jks|p12|key|crt|keystore|apk)$)' inventory.txt; then
+            echo "Unexpected signing or test files in the package"
+            exit 1
+          fi
+          sha256sum aligned.bin | tee SHA256SUMS
+          echo "$GITHUB_SHA" > REVISION
+      - name: Stage only unsigned input from main for inspection
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 's-i-a-r-r/mogra'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pocket-unsigned-input
+          path: |
+            android/build/aligned.bin
+            android/build/SHA256SUMS
+            android/build/REVISION
+          if-no-files-found: error
+          retention-days: 1
