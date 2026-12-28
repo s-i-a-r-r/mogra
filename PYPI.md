@@ -1,26 +1,66 @@
-![MOGRA • Linux networking with Tor, I2P and XSIAR](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/mogra-banner.svg)
+![MOGRA · Route selected apps through Tor and I2P](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/mogra-banner.svg)
 
-**Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start) · [Publish](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) · [IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/docs/ip-pilot.md) · [Tests](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) · [Privacy review](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md)
+**0.3.0a4 · Alpha**　[Install](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start) · [Choose apps](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#choose-your-apps) · [Platforms](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#platforms) · [Tests](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#test-results) · [Debug](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#debug-a-connection) · [Publish a site](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site)
 
-Start one local proxy. MOGRA chooses Tor or I2P from the address you open.
+MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and onion services through Tor. Native `.xsmog` sites use I2P and XSIAR. You can use your own routers, run a managed Linux room or reach that room over SSH.
 
-| I want to… | Use | What to expect |
+![App selection, local routers, private SSH host and destinations](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/apps.svg)
+
+## Choose your apps
+
+| I want to… | Choose | What changes |
 | --- | --- | --- |
-| Browse in a fresh Firefox session | [Isolated Firefox](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#isolated-firefox) | Temporary profile on a compatible Wayland desktop |
-| Use an existing app | [SOCKS5 settings](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#other-apps) | Configure each app and its DNS separately |
-| Host a page | [Publish a site](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) | A persistent `.xsmog` address |
+| Confine one Linux program | `mogra app -- curl --fail https://example.org/` | A temporary network has only loopback and the room bridge. A program ignoring SOCKS may fail. |
+| Start fresh in Firefox | [`mogra browser`](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#isolated-firefox) | Temporary profile, isolated network and restrictive preferences on compatible Linux desktops. |
+| Use several existing apps | [Set SOCKS5 and proxy DNS in each](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#other-apps) | Only requests that use the proxy follow MOGRA. |
+| Separate work and personal sessions | [Two rooms](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#other-apps) | Independent router processes and state on Linux. Use separate app profiles as well. |
+| Use another device | [`mogra-client --ssh user@host`](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#private-linux-host) | Encrypted transport to your own Linux host. That host sees your client IP and destinations. |
+| Host a private site | [`mogra publish`](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#publish-a-site) | A reusable address tied to the site's signing identity. |
+| Route selected IP subnets | [Linux IP pilot](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#optional-ip-pilot) | Two enrolled endpoints, three operator-supplied relays and explicit routes. |
+
+**Coverage stops at the chosen apps.** MOGRA does not install a device-wide VPN, change system DNS or add a global kill switch. Accounts, cookies, timing and browser characteristics can identify you.
+
+## Platforms
+
+| Platform | What runs here | Verified for this build |
+| --- | --- | --- |
+| Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [39/39 and private network labs](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533) |
+| macOS | Python client with local routers or OpenSSH | [5/5 on an earlier build · latest run pending](https://github.com/s-i-a-r-r/mogra/actions/runs/52225147821/job/161499939553) |
+| Android | [Experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | Device untested. No APK or VPN service. |
+
+The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md)
+
+## How it works
 
 ![Public HTTPS uses a Tor exit. Onion services use Tor rendezvous. Native .xsmog sites use I2P and XSIAR. The separate Linux IP pilot uses three SSH relays.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/routes.svg)
 
+| Route | Advantage | Boundary |
+| --- | --- | --- |
+| Public HTTPS | Uses a Tor exit without a separate browser proxy setting for every site. | Port 443 and a TLS handshake are required. The app verifies certificates. |
+| v3 onion | Reaches a Tor service without a public exit. | Copy the full onion name. The site still receives application data. |
+| Native `.xsmog` | The name pins a signing key and locates the I2P destination. | Requires I2P SAM and XSIAR. These sites do not travel through Tor. |
+| SSH to your room | Lets several devices use the same private Linux host. | Adds a trusted host before the selected route. A local Tor route alone gains no extra XSIAR layer. |
+
+### MOGRA, Tor, VPNs and Lokinet
+
+| Choice | Traffic selected by | What it adds |
+| --- | --- | --- |
+| Tor SOCKS | App proxy settings | Tor circuits for compatible TCP streams and onion services. |
+| MOGRA on top of Tor | App settings or a Linux launcher | One endpoint for Tor and optional native sites, separate rooms and an isolated launcher. |
+| System VPN | OS routes and VPN policy | May carry device-wide IP and UDP. Coverage depends on its DNS and split-tunnel rules. |
+| MOGRA IP pilot | Operator-enrolled prefixes | Private Linux TUN tests for IPv4, IPv6 and UDP. No public exit network. |
+| Lokinet comparison | [Feature matrix](https://github.com/s-i-a-r-r/mogra/blob/main/docs/network-comparison.md) | Compares IP routes, exits, names and deployment. No interoperability or performance ranking was tested. |
+
 ## Quick start
 
-**1 · Install** on Debian or Ubuntu using the prerelease below.
+**1 · Install** on Debian or Ubuntu with Python 3.11+. [Windows, macOS and Android instructions](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#platform-setup)
 
 ```sh
 sudo apt-get install tor i2pd python3-venv
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install mogra-service==0.3.0a3
+python -m pip install mogra-service==0.3.0a4
 ```
 
 **2 · Start** as your normal user. Upgrading an active room? Close its browser, run `mogra stop`, then restart the room to create its new socket.
@@ -28,9 +68,21 @@ python -m pip install mogra-service==0.3.0a3
 ```sh
 mogra service start
 mogra status
+mogra doctor
 ```
 
 **3 · Choose how to connect**
+
+### One program or an existing Tor service
+
+| Goal | Run |
+| --- | --- |
+| Confine a Linux program in the running room | `sudo apt-get install bubblewrap` once, then `mogra app -- curl --fail https://example.org/` |
+| Use existing local Tor instead of starting a room | `mogra-client --tor-port 9050` |
+| Include native sites with an existing SAM listener | `mogra-client --tor-port 9050 --sam-port 7656` |
+| Verify the foreground listener from another terminal | `mogra-client --check` |
+
+Choose one listener per port. Replace example router ports with your actual settings. Use a dedicated local Tor SOCKS listener with `IsolateSOCKSAuth`. Foreground clients stop with Ctrl+C. [Examples, including SSH and Wayland](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md)
 
 ### Isolated Firefox
 
@@ -49,7 +101,7 @@ Each launch gets a temporary profile. **Downloads and browser state disappear wh
 
 ### Other apps
 
-Configure each app separately. These settings alone leave direct network access available.
+Select **SOCKS5 → 127.0.0.1 → 17650 → proxy DNS**. Apply this separately to each app. Disable proxy bypasses. The app can still use the device network independently.
 
 ![Select SOCKS5, host 127.0.0.1, port 17650, and enable proxy DNS.](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/settings.svg)
 
@@ -79,19 +131,36 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**0.3.0a3 · 29 distinct tests passed** in each of three runs covering loopback, private Tor and the installed wheel.
+**39 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
-| Test group | Passed | Coverage |
+| Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |
-| [Privacy](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#privacy) | 13/13 | Routing, metadata, local state and failures |
-| [Browser](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#browser) | 6/6 | Firefox settings, isolation and startup |
-| [IP links](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#ip-links) | 5/5 | IPv4, IPv6, peers and route policy |
-| [Native sites](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#native-sites) | 3/3 | XSIAR exchange, site identity and route failure |
-| [Service](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#service) | 2/2 | Onion names, SSH relays and lifecycle |
+| Privacy | 13/13 | DNS, UDP refusal, routing, credentials, metadata, files, capacity and errors |
+| Browser | 6/6 | Proxy preferences, mounts, interface and display checks |
+| Portable client | 6/6 | Port validation, SSH options, name handling, refusals, router loss and doctor |
+| IP links | 5/5 | IPv4, IPv6, route selection, packet policy and peer identity |
+| Selected apps | 4/4 | Clean proxy settings, program arguments, allowed paths and missing rooms |
+| Native sites | 3/3 | XSIAR exchange, wrong pin and missing route |
+| Service | 2/2 | Names, signed profiles, three SSH relays, restart and transport loss |
 
-[All 29 results](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#individual-tests) · [Integration checks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#integration-checks) · [Package checks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#package-checks) · [What remains untested](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#unverified-areas)
+[View all 39 individual test outcomes](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#individual-tests)
 
-The separate Linux labs passed for headless Firefox, private Tor, isolated I2P and both TUN address families. Graphical Wayland sessions and live packet captures remain unverified.
+### Integration results
+
+| Test | Observed in the Linux lab |
+| --- | --- |
+| Private Tor | ✅ v3 page and signed alias, automatic and portable clients |
+| Forwarded room | ✅ OpenSSH reached the expected test page through a loopback port |
+| I2P and XSIAR | ✅ 36 kB page across separate routers in an isolated network |
+| App confinement | ✅ curl received the synthetic page through SOCKS with only loopback available |
+| Headless Firefox | ✅ Two sessions, synthetic name, cookie separation, WebRTC, WebGL and timezone checks |
+| Network boundaries | ✅ No external IPv4 or IPv6 TCP or UDP route in the disconnected lab |
+| TUN pilot | ✅ Ping, HTTP, UDP echo and disconnect behavior for IPv4 and IPv6 |
+| Automatic startup | ✅ Start, status, stop, restart and stop |
+
+[Evidence and reproduction](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) · [Package checks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#package-checks) · [Open risks](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md#unverified-areas)
+
+An earlier Tor fixture timed out and passed on rerun. Graphical Wayland sessions, real-device packet captures, complete fingerprint resistance and public-network performance remain unverified. These checks do not establish anonymity.
 
 ## Ordinary proxy boundaries
 
@@ -99,14 +168,20 @@ The separate Linux labs passed for headless Firefox, private Tor, isolated I2P a
 
 Use a trusted single-user host. Local programs can reach SOCKS and SAM. Keep HTTPS certificate checks enabled. **No live packet capture was performed in the offline review.**
 
-| If you see | Check first |
-| --- | --- |
-| Stopped | Install Tor and i2pd. Check the room and port. |
-| Public page fails | Use HTTPS on 443 with proxy DNS. |
-| Native site fails | Recopy the entire address. Check both publisher terminals. |
-| Router exits | Check installation, private state permissions and free space. |
+## Debug a connection
 
-[Service handbook](https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md) · [Manual](https://github.com/s-i-a-r-r/mogra/blob/main/man/mogra.1) · [Audit results](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md) · [Test plan](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit-plan.md) · [Changes](https://github.com/s-i-a-r-r/mogra/blob/main/CHANGELOG.md)
+| Symptom | Run or check | What to do next |
+| --- | --- | --- |
+| No command | `python -m pip show mogra-service` | Activate the same environment used for installation. |
+| Stopped | `mogra status --room work` | Use the intended room. Install Tor and i2pd for managed rooms. |
+| Connection refused | `mogra doctor --listen-port 17650` | Match the app port. A successful greeting checks only the listener. |
+| Proxy replies but site fails | Verify SOCKS5 hostname resolution and HTTPS on 443. | Check Tor bootstrap and the full destination name. Keep certificate checks enabled. |
+| App cannot connect in isolation | Check SOCKS support, Bubblewrap permissions and the executable path. | Use an installed program under /usr. Unproxied traffic cannot reach an external route from the namespace. |
+| SSH rejects the host | Verify its host key independently. | Keep strict host checks enabled. Verify the room on the host. |
+| Native site fails | Check the complete hostname and active publisher. | Confirm the origin port, SAM and I2P tunnel readiness. |
+| Suspected leak | Stop that app and test with a synthetic marker on your own isolated site. | Keep captures local. Remove keys, addresses, cookies and paths before sharing diagnostics. |
+
+[Step-by-step diagnosis](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#diagnose) · [Service handbook](https://github.com/s-i-a-r-r/mogra/blob/main/docs/handbook.md) · [Manual](https://github.com/s-i-a-r-r/mogra/blob/main/man/mogra.1) · [Audit results](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit.md) · [Test plan](https://github.com/s-i-a-r-r/mogra/blob/main/docs/privacy-audit-plan.md) · [Changes](https://github.com/s-i-a-r-r/mogra/blob/main/CHANGELOG.md)
 
 ## Optional IP pilot
 

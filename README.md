@@ -1,20 +1,60 @@
-![MOGRA • Linux networking with Tor, I2P and XSIAR](docs/assets/mogra-banner.svg)
+![MOGRA · Route selected apps through Tor and I2P](docs/assets/mogra-banner.svg)
 
-**Linux · Python 3.11+ · 0.3.0a3 alpha**　 [Quick start](#quick-start) · [Publish](#publish-a-site) · [IP pilot](docs/ip-pilot.md) · [Tests](docs/testing.md) · [Privacy review](docs/privacy-audit.md)
+**0.3.0a4 · Alpha**　[Install](#quick-start) · [Choose apps](#choose-your-apps) · [Platforms](#platforms) · [Tests](#test-results) · [Debug](#debug-a-connection) · [Publish a site](#publish-a-site)
 
-Start one local proxy. MOGRA chooses Tor or I2P from the address you open.
+MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and onion services through Tor. Native `.xsmog` sites use I2P and XSIAR. You can use your own routers, run a managed Linux room or reach that room over SSH.
 
-| I want to… | Use | What to expect |
+![App selection, local routers, private SSH host and destinations](docs/assets/apps.svg)
+
+## Choose your apps
+
+| I want to… | Choose | What changes |
 | --- | --- | --- |
-| Browse in a fresh Firefox session | [Isolated Firefox](#isolated-firefox) | Temporary profile on a compatible Wayland desktop |
-| Use an existing app | [SOCKS5 settings](#other-apps) | Configure each app and its DNS separately |
-| Host a page | [Publish a site](#publish-a-site) | A persistent `.xsmog` address |
+| Confine one Linux program | `mogra app -- curl --fail https://example.org/` | A temporary network has only loopback and the room bridge. A program ignoring SOCKS may fail. |
+| Start fresh in Firefox | [`mogra browser`](#isolated-firefox) | Temporary profile, isolated network and restrictive preferences on compatible Linux desktops. |
+| Use several existing apps | [Set SOCKS5 and proxy DNS in each](#other-apps) | Only requests that use the proxy follow MOGRA. |
+| Separate work and personal sessions | [Two rooms](#other-apps) | Independent router processes and state on Linux. Use separate app profiles as well. |
+| Use another device | [`mogra-client --ssh user@host`](docs/apps.md#private-linux-host) | Encrypted transport to your own Linux host. That host sees your client IP and destinations. |
+| Host a private site | [`mogra publish`](#publish-a-site) | A reusable address tied to the site's signing identity. |
+| Route selected IP subnets | [Linux IP pilot](#optional-ip-pilot) | Two enrolled endpoints, three operator-supplied relays and explicit routes. |
+
+**Coverage stops at the chosen apps.** MOGRA does not install a device-wide VPN, change system DNS or add a global kill switch. Accounts, cookies, timing and browser characteristics can identify you.
+
+## Platforms
+
+| Platform | What runs here | Verified for this build |
+| --- | --- | --- |
+| Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [39/39 and private network labs](docs/testing.md) |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533) |
+| macOS | Python client with local routers or OpenSSH | [5/5 on an earlier build · latest run pending](https://github.com/s-i-a-r-r/mogra/actions/runs/52225147821/job/161499939553) |
+| Android | [Experimental Termux command line](docs/apps.md#android-command-line) | Device untested. No APK or VPN service. |
+
+The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](docs/apps.md)
+
+## How it works
 
 ![Public HTTPS uses a Tor exit. Onion services use Tor rendezvous. Native .xsmog sites use I2P and XSIAR. The separate Linux IP pilot uses three SSH relays.](docs/assets/routes.svg)
 
+| Route | Advantage | Boundary |
+| --- | --- | --- |
+| Public HTTPS | Uses a Tor exit without a separate browser proxy setting for every site. | Port 443 and a TLS handshake are required. The app verifies certificates. |
+| v3 onion | Reaches a Tor service without a public exit. | Copy the full onion name. The site still receives application data. |
+| Native `.xsmog` | The name pins a signing key and locates the I2P destination. | Requires I2P SAM and XSIAR. These sites do not travel through Tor. |
+| SSH to your room | Lets several devices use the same private Linux host. | Adds a trusted host before the selected route. A local Tor route alone gains no extra XSIAR layer. |
+
+### MOGRA, Tor, VPNs and Lokinet
+
+| Choice | Traffic selected by | What it adds |
+| --- | --- | --- |
+| Tor SOCKS | App proxy settings | Tor circuits for compatible TCP streams and onion services. |
+| MOGRA on top of Tor | App settings or a Linux launcher | One endpoint for Tor and optional native sites, separate rooms and an isolated launcher. |
+| System VPN | OS routes and VPN policy | May carry device-wide IP and UDP. Coverage depends on its DNS and split-tunnel rules. |
+| MOGRA IP pilot | Operator-enrolled prefixes | Private Linux TUN tests for IPv4, IPv6 and UDP. No public exit network. |
+| Lokinet comparison | [Feature matrix](docs/network-comparison.md) | Compares IP routes, exits, names and deployment. No interoperability or performance ranking was tested. |
+
 ## Quick start
 
-**1 · Install** on Debian or Ubuntu from this source directory.
+**1 · Install** on Debian or Ubuntu from this source directory with Python 3.11+. [Windows, macOS and Android instructions](docs/apps.md#platform-setup)
 
 ```sh
 sudo apt-get install tor i2pd python3-venv
@@ -28,9 +68,21 @@ python -m pip install .
 ```sh
 mogra service start
 mogra status
+mogra doctor
 ```
 
 **3 · Choose how to connect**
+
+### One program or an existing Tor service
+
+| Goal | Run |
+| --- | --- |
+| Confine a Linux program in the running room | `sudo apt-get install bubblewrap` once, then `mogra app -- curl --fail https://example.org/` |
+| Use existing local Tor instead of starting a room | `mogra-client --tor-port 9050` |
+| Include native sites with an existing SAM listener | `mogra-client --tor-port 9050 --sam-port 7656` |
+| Verify the foreground listener from another terminal | `mogra-client --check` |
+
+Choose one listener per port. Replace example router ports with your actual settings. Use a dedicated local Tor SOCKS listener with `IsolateSOCKSAuth`. Foreground clients stop with Ctrl+C. [Examples, including SSH and Wayland](docs/apps.md)
 
 ### Isolated Firefox
 
@@ -49,7 +101,7 @@ Each launch gets a temporary profile. **Downloads and browser state disappear wh
 
 ### Other apps
 
-Configure each app separately. These settings alone leave direct network access available.
+Select **SOCKS5 → 127.0.0.1 → 17650 → proxy DNS**. Apply this separately to each app. Disable proxy bypasses. The app can still use the device network independently.
 
 ![Select SOCKS5, host 127.0.0.1, port 17650, and enable proxy DNS.](docs/assets/settings.svg)
 
@@ -79,19 +131,113 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**0.3.0a3 · 29 distinct tests passed** in each of three runs covering loopback, private Tor and the installed wheel.
+**39 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
-| Test group | Passed | Coverage |
+| Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |
-| [Privacy](docs/testing.md#privacy) | 13/13 | Routing, metadata, local state and failures |
-| [Browser](docs/testing.md#browser) | 6/6 | Firefox settings, isolation and startup |
-| [IP links](docs/testing.md#ip-links) | 5/5 | IPv4, IPv6, peers and route policy |
-| [Native sites](docs/testing.md#native-sites) | 3/3 | XSIAR exchange, site identity and route failure |
-| [Service](docs/testing.md#service) | 2/2 | Onion names, SSH relays and lifecycle |
+| Privacy | 13/13 | DNS, UDP refusal, routing, credentials, metadata, files, capacity and errors |
+| Browser | 6/6 | Proxy preferences, mounts, interface and display checks |
+| Portable client | 6/6 | Port validation, SSH options, name handling, refusals, router loss and doctor |
+| IP links | 5/5 | IPv4, IPv6, route selection, packet policy and peer identity |
+| Selected apps | 4/4 | Clean proxy settings, program arguments, allowed paths and missing rooms |
+| Native sites | 3/3 | XSIAR exchange, wrong pin and missing route |
+| Service | 2/2 | Names, signed profiles, three SSH relays, restart and transport loss |
 
-[All 29 results](docs/testing.md#individual-tests) · [Integration checks](docs/testing.md#integration-checks) · [Package checks](docs/testing.md#package-checks) · [What remains untested](docs/testing.md#unverified-areas)
+<details>
+<summary><strong>Expand the 39 individual tests and outcomes</strong></summary>
 
-The separate Linux labs passed for headless Firefox, private Tor, isolated I2P and both TUN address families. Graphical Wayland sessions and live packet captures remain unverified.
+### Browser
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 01 | `test_bad_display` | Reject an invalid Wayland display path. | ✅ Pass |
+| 02 | `test_debian_launcher_dependency` | Expose the Debian `which` link when present, without mounting the whole alternatives directory. | ✅ Pass |
+| 03 | `test_external_interface_refused` | Refuse a simulated namespace with an interface beyond loopback. | ✅ Pass |
+| 04 | `test_missing_room_does_not_launch` | Start no browser when the room socket is missing. | ✅ Pass |
+| 05 | `test_mounts` | Request a separate network and clean environment. Omit host home, resolver configuration and X11 mounts. | ✅ Pass |
+| 06 | `test_profile` | Set SOCKS5, proxy DNS and Firefox fingerprinting controls. Disable WebRTC, WebGL, HTTP/3, prefetch and direct fallback. | ✅ Pass |
+
+### Privacy
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 07 | `test_routes` | Send domain, IPv4 and IPv6 requests to the mock Tor socket. Reject UDP and upstream refusal without a direct dial or resolver call. | ✅ Pass |
+| 08 | `test_scope` | Repeat the credential for identical inputs and change it for another room token or site. | ✅ Pass |
+| 09 | `test_sam` | Request transient I2P sessions with different IDs on loopback. Reject SAM 3.0. | ✅ Pass |
+| 10 | `test_record_delivery` | Observe four distinct recipient keys. Deliver one valid record and reject reordered, repeated, short and empty records. | ✅ Pass |
+| 11 | `test_metadata_visibility` | Preserve the TLS name and copied application headers at expected boundaries. Refuse plain HTTP bytes on the public TLS path. | ✅ Pass |
+| 12 | `test_router_startup` | Clean up both failed router launches, omit the marker from diagnostics and child environments, and bind SAM to loopback. | ✅ Pass |
+| 13 | `test_pilot_env` | Exclude an unrelated parent variable from pilot SSH startup. | ✅ Pass |
+| 14 | `test_router_exit_and_capacity` | Accept 32 simulated clients, close the excess connection, request a 0600 browser socket and close listeners on child exit. | ✅ Pass |
+| 15 | `test_concurrent_start` | Reject a second start while the room lock is held. | ✅ Pass |
+| 16 | `test_worker_env` | Exclude an unrelated parent variable from worker startup. | ✅ Pass |
+| 17 | `test_file_error` | Return an error for a missing profile without displaying its marked filename. | ✅ Pass |
+| 18 | `test_private_write` | Leave no partial file after simulated disk exhaustion and create the successful file with mode 0600. | ✅ Pass |
+| 19 | `test_handbook_origin` | Return the fixed demo page without a server banner, logged query marker or reflected host and address. | ✅ Pass |
+
+### Native sites
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 20 | `test_encrypted_exchange` | Exchange a 16,000-byte request, a 32,000-byte reply and an end marker. | ✅ Pass |
+| 21 | `test_wrong_site_identity` | Reject a publisher whose identity differs from the requested pin. | ✅ Pass |
+| 22 | `test_no_direct_fallback` | Return SOCKS failures for the tested invalid names, public HTTP and missing overlay socket. | ✅ Pass |
+
+### IP links
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 23 | `test_ipv4` | Preserve IPv4 packet bytes in both directions for TCP, UDP and ICMP protocol numbers. | ✅ Pass |
+| 24 | `test_ipv6` | Preserve IPv6 packet bytes in both directions for TCP, UDP and ICMPv6 protocol numbers. | ✅ Pass |
+| 25 | `test_unenrolled_identity` | Reject the wrong pinned peer. | ✅ Pass |
+| 26 | `test_address_and_size_policy` | Reject empty, short, oversized and reversed packets. | ✅ Pass |
+| 27 | `test_selected_exit_prefix` | Permit the chosen subnet only when the matching route and direction are configured. | ✅ Pass |
+
+### Service
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 28 | `test_case_dot_and_v3_checksum` | Normalize case and trailing dots, resolve a signed alias, and reject bad checksums and unknown names. | ✅ Pass |
+| 29 | `test_service` | Exercise signed profiles, relay pins, local origins, lifecycle, restart, identity checks and transport loss. | ✅ Pass |
+
+### Selected apps
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 30 | `test_app_environment` | Remove inherited bypass settings and set both SOCKS proxy variables with remote DNS. | ✅ Pass |
+| 31 | `test_exec_boundary` | Keep arguments separate. Request a clean namespace without the host resolver or home. | ✅ Pass |
+| 32 | `test_refuse_external_path` | Reject missing programs, relative paths and executables outside /usr. | ✅ Pass |
+| 33 | `test_no_room_no_launch` | Refuse to start the program if its room socket is absent. | ✅ Pass |
+
+### Portable client
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 34 | `test_port_policy` | Reject port collisions and ports outside the valid range. | ✅ Pass |
+| 35 | `test_forward_command` | Require strict SSH host keys and loopback binding. Reject unsafe hosts and ports. | ✅ Pass |
+| 36 | `test_hostname_and_scope` | Pass the hostname through SOCKS without a resolver call. Distinguish destination credentials. | ✅ Pass |
+| 37 | `test_refusals` | Reject UDP, public port 80 and native requests without SAM. Stop plaintext on 443. | ✅ Pass |
+| 38 | `test_router_loss` | Return a failure when the local Tor listener disappears. | ✅ Pass |
+| 39 | `test_doctor` | Accept a valid SOCKS greeting without opening a route and reject the wrong reply. | ✅ Pass |
+
+</details>
+
+### Integration results
+
+| Test | Observed in the Linux lab |
+| --- | --- |
+| Private Tor | ✅ v3 page and signed alias, automatic and portable clients |
+| Forwarded room | ✅ OpenSSH reached the expected test page through a loopback port |
+| I2P and XSIAR | ✅ 36 kB page across separate routers in an isolated network |
+| App confinement | ✅ curl received the synthetic page through SOCKS with only loopback available |
+| Headless Firefox | ✅ Two sessions, synthetic name, cookie separation, WebRTC, WebGL and timezone checks |
+| Network boundaries | ✅ No external IPv4 or IPv6 TCP or UDP route in the disconnected lab |
+| TUN pilot | ✅ Ping, HTTP, UDP echo and disconnect behavior for IPv4 and IPv6 |
+| Automatic startup | ✅ Start, status, stop, restart and stop |
+
+[Evidence and reproduction](docs/testing.md) · [Package checks](docs/testing.md#package-checks) · [Open risks](docs/testing.md#unverified-areas)
+
+An earlier Tor fixture timed out and passed on rerun. Graphical Wayland sessions, real-device packet captures, complete fingerprint resistance and public-network performance remain unverified. These checks do not establish anonymity.
 
 ## Ordinary proxy boundaries
 
@@ -99,14 +245,20 @@ The separate Linux labs passed for headless Firefox, private Tor, isolated I2P a
 
 Use a trusted single-user host. Local programs can reach SOCKS and SAM. Keep HTTPS certificate checks enabled. **No live packet capture was performed in the offline review.**
 
-| If you see | Check first |
-| --- | --- |
-| Stopped | Install Tor and i2pd. Check the room and port. |
-| Public page fails | Use HTTPS on 443 with proxy DNS. |
-| Native site fails | Recopy the entire address. Check both publisher terminals. |
-| Router exits | Check installation, private state permissions and free space. |
+## Debug a connection
 
-[Service handbook](docs/handbook.md) · [Manual](man/mogra.1) · [Audit results](docs/privacy-audit.md) · [Test plan](docs/privacy-audit-plan.md) · [Changes](CHANGELOG.md)
+| Symptom | Run or check | What to do next |
+| --- | --- | --- |
+| No command | `python -m pip show mogra-service` | Activate the same environment used for installation. |
+| Stopped | `mogra status --room work` | Use the intended room. Install Tor and i2pd for managed rooms. |
+| Connection refused | `mogra doctor --listen-port 17650` | Match the app port. A successful greeting checks only the listener. |
+| Proxy replies but site fails | Verify SOCKS5 hostname resolution and HTTPS on 443. | Check Tor bootstrap and the full destination name. Keep certificate checks enabled. |
+| App cannot connect in isolation | Check SOCKS support, Bubblewrap permissions and the executable path. | Use an installed program under /usr. Unproxied traffic cannot reach an external route from the namespace. |
+| SSH rejects the host | Verify its host key independently. | Keep strict host checks enabled. Verify the room on the host. |
+| Native site fails | Check the complete hostname and active publisher. | Confirm the origin port, SAM and I2P tunnel readiness. |
+| Suspected leak | Stop that app and test with a synthetic marker on your own isolated site. | Keep captures local. Remove keys, addresses, cookies and paths before sharing diagnostics. |
+
+[Step-by-step diagnosis](docs/apps.md#diagnose) · [Service handbook](docs/handbook.md) · [Manual](man/mogra.1) · [Audit results](docs/privacy-audit.md) · [Test plan](docs/privacy-audit-plan.md) · [Changes](CHANGELOG.md)
 
 ## Optional IP pilot
 
