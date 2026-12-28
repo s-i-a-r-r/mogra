@@ -142,6 +142,8 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 
 ## Android checks
 
+**[Passed on the Android 15 x86-64 emulator](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines.
+
 [Android test workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Test program](../android/test/device.py) · [Install and debug](android.md)
 
 | Check | Required result |

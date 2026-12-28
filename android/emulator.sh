@@ -17,6 +17,9 @@ adb start-server
 export EMU_PID=$!
 trap 'adb emu kill || true' EXIT
 timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do kill -0 "$EMU_PID" || exit 1; sleep 2; done' || { tail -30 "$RUNNER_TEMP/boot.log"; exit 1; }
+adb shell svc power stayon true
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 adb shell input keyevent 82
 adb shell wm size 1080x2400
 adb shell wm density 320
@@ -29,7 +32,7 @@ adb install "$RUNNER_TEMP/probe.apk"
 adb reverse tcp:17652 tcp:17652
 adb forward tcp:17650 tcp:17650
 adb shell settings put global private_dns_mode off
-adb shell am start -W -n net.xsiar.mogra/.MainActivity
+adb shell wm dismiss-keyguard
 python3 -u test/device.py || {
   adb logcat -d -s Vpn:E VpnManagerService:E linker:E | tail -15 || true
   adb logcat -b crash -d -t 60 | grep -E 'FATAL EXCEPTION|net.xsiar.mogra|Caused by|AndroidRuntime: java' || true

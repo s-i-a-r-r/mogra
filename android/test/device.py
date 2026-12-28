@@ -24,6 +24,7 @@ def find(pattern, tap=False):
                     adb("input", "tap", (x+u)//2, (y+v)//2)
                 return value
         time.sleep(.5)
+    print("Focused packages", sorted({n.get("package","") for n in root.iter("node")}))
     print("Visible status", [i.get("text","") for i in root.iter("node") if re.match(r"^(Probe failed|VPN |Upstream |Checking|Stopped|Listening|Start proxy|Stop proxy|Connection request|Allow|OK|Show password|Check connection|Port 17650)",i.get("text",""))])
     raise AssertionError("Missing UI state: " + pattern)
 
@@ -63,10 +64,22 @@ def client(password, expected=0):
 request = b"\x05\x01\x00\x03\x0emarker.invalid\x01\xbb"
 ok = b"\x05\x00\x00\x01" + bytes(6)
 marker = b"\x16\x03\x01\x00\x01\x01"  # prefix fixture only
+# Android may report boot completion before keyguard or setup has yielded
+# the screen. Acquire the launcher activity before starting socket deadlines.
+for attempt in range(3):
+    adb("input", "keyevent", "KEYCODE_WAKEUP")
+    adb("wm", "dismiss-keyguard")
+    adb("am", "start", "-W", "-n", "net.xsiar.mogra/.MainActivity")
+    try:
+        find("Tor . MOGRA", True)
+        break
+    except (AssertionError, ET.ParseError):
+        if attempt==2:
+            raise
+        time.sleep(2)
 with socket.create_server(("127.0.0.1", 17652)) as listener, concurrent.futures.ThreadPoolExecutor(1) as worker:
     listener.settimeout(55)
     test = worker.submit(room, listener)
-    find("Tor . MOGRA", True)
     find("Start proxy", True)
     find("Listening")
     find("Show password", True)
