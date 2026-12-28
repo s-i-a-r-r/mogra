@@ -8,7 +8,7 @@ permissions:
 jobs:
   relay-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install the service in an isolated environment
@@ -40,7 +40,7 @@ jobs:
         id: onion
         env:
           CHUTNEY_TOR_SANDBOX: "0"
-          CHUTNEY_START_TIME: "90"
+          CHUTNEY_START_TIME: "120"
         run: |
           sudo systemctl mask tor.service tor@default.service
           sudo apt-get update -qq
@@ -63,7 +63,7 @@ jobs:
           for phase in 1 2; do
             export CHUTNEY_LAUNCH_PHASE="$phase"
             ./chutney start "$network"
-            sleep 3
+            ./chutney wait_for_bootstrap "$network"
           done
           export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
           export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" && $2 ~ /^[0-9]+$/ {print $2}' net/nodes/*c/torrc | tail -1)"
@@ -80,7 +80,7 @@ jobs:
           | --- | --- |
           | IPv4 · ping, HTTP, UDP and disconnect | ${{ steps.tun4.outcome }} |
           | IPv6 · ping, HTTP, UDP and disconnect | ${{ steps.tun6.outcome }} |
-          | Private Tor · v3 and profile alias | ${{ steps.onion.outcome }} |
+          | Private Tor · v3, portable client, SSH forward and alias | ${{ steps.onion.outcome }} |
           TABLE
   automatic:
     runs-on: ubuntu-26.04
@@ -161,5 +161,30 @@ jobs:
 
           | Check | Outcome |
           | --- | --- |
-          | Disconnected network · two headless Firefox sessions | ${{ steps.firefox.outcome }} |
+          | Disconnected network · isolated curl and two Firefox sessions | ${{ steps.firefox.outcome }} |
           TABLE
+  portable:
+    name: Client on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-26]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Test portable client with loopback fixtures
+        run: |
+          python -m unittest discover -v -s tests -p test_client.py
+      - name: Install package and verify entry points
+        run: |
+          python -m pip install .
+          python -m pip check
+          mogra-client --help
+          mogra connect --help
+          python -c "from mogra import native"

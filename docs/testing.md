@@ -1,22 +1,26 @@
 # MOGRA test results
 
-**[0.3.0a3](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0a3) · Linux · 29 distinct tests · 3 successful suite runs**
+**0.3.0a4 · [Code under test][run] · 39 distinct methods**
+[Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas)
 
-[Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas) · [Latest Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
-
-| Run | Result | Evidence |
+| Target | Method results | Evidence |
 | --- | ---: | --- |
-| Loopback and three disposable SSH relays | ✅ 29/29 | [Relay job][relay] · 7.212 s |
-| Same suite with a private Tor network | ✅ 29/29 | [Tor job][relay] · 45.788 s |
-| Installed wheel in a fresh environment | ✅ 29/29 | [Package job][build] · 6.380 s |
+| Linux loopback and disposable SSH relays | ✅ 39/39 | [Relay job][relay] |
+| Linux with private Tor | ✅ 39/39 | [Same job, second run][relay] |
+| Linux portable client | ✅ 6/6 | [Linux job][linux] |
+| Windows portable client | ✅ 6/6 | [Windows job][win] |
+| macOS portable client | ✅ 6/6 | [macOS job][mac] |
+| Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
-Each run executed the same 29 methods. Durations cover unittest execution only. Separate scripts and subtests are listed below without adding them to the count. A pass means the stated behavior was observed under the listed conditions.
+The six client methods are part of the 39. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. Only Linux runs live private routing engines.
 
-This page records the tagged release. For later commits open **Actions → MOGRA service → a run → Summary**. The new tables show per-test results and integration outcomes. A skipped CI test or an empty suite fails the suite step.
+**How to read the evidence.** A pass applies to the stated fixture and version. The [earlier Linux run](https://github.com/s-i-a-r-r/mogra/actions/runs/52165418703/attempts/1) timed out fetching an onion fixture. A repeat passed. The new fixture allows 25 seconds for each real Tor request within its bounded startup loop. The exact response is still required. A [later parallel run](https://github.com/s-i-a-r-r/mogra/actions/runs/52225321319/job/161500487850) also timed out. The workflow now waits for each Chutney phase to bootstrap. Reliability remains under observation.
+
+For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) and select a run. The Linux summary includes individual outcomes and integration tables. Empty suites and skipped tests fail the Linux suite step.
 
 ## Individual tests
 
-[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service)
+[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service) · [Selected apps](#selected-apps) · [Portable client](#portable-client)
 
 ### Browser
 
@@ -82,16 +86,42 @@ This page records the tagged release. For later commits open **Actions → MOGRA
 | 28 | `test_case_dot_and_v3_checksum` | Normalize case and trailing dots, resolve a signed alias, and reject bad checksums and unknown names. | ✅ Pass |
 | 29 | `test_service` | Exercise signed profiles, relay pins, local origins, lifecycle, restart, identity checks and transport loss. | ✅ Pass |
 
+### Selected apps
+
+[Source · test_apps.py](../tests/test_apps.py) · Linux launcher and argument handling.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 30 | `test_app_environment` | Remove inherited bypass settings and set both SOCKS proxy variables with remote DNS. | ✅ Pass |
+| 31 | `test_exec_boundary` | Keep arguments separate. Request a clean namespace without the host resolver or home. | ✅ Pass |
+| 32 | `test_refuse_external_path` | Reject missing programs, relative paths and executables outside /usr. | ✅ Pass |
+| 33 | `test_no_room_no_launch` | Refuse to start the program if its room socket is absent. | ✅ Pass |
+
+### Portable client
+
+[Source · test_client.py](../tests/test_client.py) · Local test peers only.
+
+| # | Test | Expected behavior | Result |
+| ---: | --- | --- | --- |
+| 34 | `test_port_policy` | Reject port collisions and ports outside the valid range. | ✅ Pass |
+| 35 | `test_forward_command` | Require strict SSH host keys and loopback binding. Reject unsafe hosts and ports. | ✅ Pass |
+| 36 | `test_hostname_and_scope` | Pass the hostname through SOCKS without a resolver call. Distinguish destination credentials. | ✅ Pass |
+| 37 | `test_refusals` | Reject UDP, public port 80 and native requests without SAM. Stop plaintext on 443. | ✅ Pass |
+| 38 | `test_router_loss` | Return a failure when the local Tor listener disappears. | ✅ Pass |
+| 39 | `test_doctor` | Accept a valid SOCKS greeting without opening a route and reject the wrong reply. | ✅ Pass |
+
 ## Integration checks
 
 | Environment | What GitHub verified | Evidence |
 | --- | --- | --- |
+| Selected app | Isolated curl fetched the exact synthetic page by hostname with no external interface. | [✅ Browser job][browser] |
+| SSH client | Verify host key and fetch the expected synthetic onion response via a forwarded room port. [Helper](../tests/forward_lab.py) | [✅ Relay job][relay] |
 | Signed SSH profile | Reject modified profile data, a missing holder, a wrong host pin and a duplicate start. Stop after transport loss. | [✅ Relay job][relay] |
 | Three SSH processes | Exchange a bidirectional IPv4 packet fixture over the authenticated IP link. [Helper](../tests/iplink_relays.py) | [✅ Relay job][relay] |
 | Linux TUN · IPv4 | Ping the exit and routed subnet, fetch HTTP, echo UDP, disconnect and verify loss of subnet access and no default route. [Script](../tests/kernel_iplink.py) | [✅ Relay job][relay] |
 | Linux TUN · IPv6 | Repeat with IPv6 addresses and an IPv6 route. | [✅ Relay job][relay] |
 | Tor · signed profile | Fetch the private v3 origin by its onion name and a profile-scoped alias. | [✅ Tor job][relay] |
-| Tor · automatic | Fetch and compare an 80-byte page via a private Tor client. [Script](../tests/automatic_onion.py) | [✅ Tor job][relay] |
+| Tor · automatic and portable | Fetch and compare an 80-byte page via a private Tor client. [Script](../tests/automatic_onion.py) | [✅ Tor job][relay] |
 | Automatic room | Start, check status, stop, restart and stop with no supplied keys or profile. | [✅ Automatic job][automatic] |
 | Native .xsmog | Retrieve the expected 36 kB page through separate routers on an isolated seven-router I2P network. [Script](../tests/i2p_network.py) | [✅ Automatic job][automatic] |
 | Browser network | Check loopback only, no host resolver path, and no external IPv4 or IPv6 TCP or UDP route on ports 53 and 443. [Script](../tests/browser_lab.py) | [✅ Browser job][browser] |
@@ -102,6 +132,10 @@ This page records the tagged release. For later commits open **Actions → MOGRA
 Firefox logged graphics and nested sandbox warnings. The headless checks used an administrator-provisioned test namespace with a non-root browser identity. They do not establish desktop compatibility or prove that browser fingerprints are indistinguishable.
 
 ## Package checks
+
+**0.3.0a4** · See the platform jobs above for install checks. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
+
+### Historical package run · 0.3.0a3
 
 | Step | Result for the recorded run |
 | --- | --- |
@@ -131,14 +165,18 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 | --- | --- |
 | Browser configuration | `python -m unittest discover -v -s tests -p test_browser.py` |
 | Privacy regressions | `python -m unittest discover -v -s tests -p test_privacy.py` |
-| All five test modules | `python -m unittest discover -v -s tests` |
+| All seven test modules | `python -m unittest discover -v -s tests` |
 | Linux integrations | [Service workflow](../.github/workflows/mogra.yml) |
 | Package verification | [Release workflow](../.github/workflows/publish.yml) · Running this workflow also attempts publication. |
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302117281
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302117354
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52163637422/job/161302116992
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153522
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153580
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153735
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153147
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744

@@ -52,13 +52,39 @@ def command(endpoint, firefox, screen):
     return cmd
 
 
-def launch(room):
+def endpoint_for(room):
     endpoint = room / "browser"
     check(endpoint.is_socket() and not endpoint.is_symlink()
           and endpoint.stat().st_uid == os.getuid() and not endpoint.stat().st_mode & 0o077,
           "Start or restart this room in automatic mode with the updated MOGRA")
-    check(os.geteuid() != 0, "Run the browser as a normal desktop user")
-    check(Path("/usr/bin/bwrap").is_file(), "Install bubblewrap for isolated browsing")
+    check(os.geteuid() != 0, "Run as an unprivileged user")
+    check(Path("/usr/bin/bwrap").is_file(), "Install bubblewrap for isolated sessions")
+    return endpoint
+
+
+def app_command(endpoint, args, screen):
+    check(args and args[0], "Specify an installed program after --")
+    binary = Path(args[0])
+    if not binary.is_absolute():
+        check("/" not in args[0], "Use a command name or absolute path under /usr")
+        binary = Path("/usr/bin") / binary
+    binary = binary.resolve()
+    check(binary.is_relative_to("/usr") and binary.is_file() and os.access(binary, os.X_OK),
+          "Expected an executable installed under /usr")
+    return [*command(endpoint, "--app", screen), str(binary), *args[1:]]
+
+
+def launch_app(room, args, wayland=False):
+    endpoint = endpoint_for(room)
+    if args[:1] == ["--"]:
+        args = args[1:]
+    cmd = app_command(endpoint, args, display() if wayland else None)
+    result = subprocess.run(cmd, stdin=subprocess.DEVNULL, env={"PATH": os.defpath})
+    return result.returncode if result.returncode >= 0 else 128 - result.returncode
+
+
+def launch(room):
+    endpoint = endpoint_for(room)
     firefox = next((p for p in (Path("/usr/bin/firefox-esr"), Path("/usr/bin/firefox"))
                     if p.is_file() and p.resolve().is_relative_to("/usr")), None)
     check(firefox, "Install a native Firefox or Firefox ESR package under /usr")

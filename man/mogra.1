@@ -1,4 +1,4 @@
-.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a3" "User Commands"
+.TH MOGRA 1 "December 2026" "MOGRA 0.3.0a4" "User Commands"
 .SH NAME
 mogra \- browse overlay sites, publish native sites and run a private IP link
 .SH SYNOPSIS
@@ -22,6 +22,18 @@ mogra \- browse overlay sites, publish native sites and run a private IP link
 .br
 .B mogra
 .RI "network serve|join --help"
+.br
+.B mogra
+.RI "app [--room NAME] [--wayland] -- PROGRAM [ARG ...]"
+.br
+.B mogra
+.RI "doctor [--listen-port PORT]"
+.br
+.B mogra-client
+.RI "--tor-port PORT [--sam-port PORT] [--listen-port PORT]"
+.br
+.B mogra-client
+.RI "--ssh USER@HOST [--remote-port PORT] [--ssh-port PORT] [--identity FILE] [--listen-port PORT]"
 .SH DESCRIPTION
 Automatic mode starts local Tor and i2pd processes and a loopback SOCKS5 proxy.
 Use proxy hostname resolution. Public HTTPS and v3 onion sites use Tor.
@@ -31,6 +43,19 @@ The default room is default and the port is 17650.
 Public HTTPS uses port 443. A site publisher runs in the foreground and
 forwards to a loopback origin. Keep the full printed hostname.
 Status reports the local listener. A successful fetch confirms a particular route.
+.SH PORTABLE CLIENT
+Use mogra connect or mogra-client for existing local Tor and optional I2P SAM.
+Use a loopback Tor listener configured with IsolateSOCKSAuth.
+SSH mode forwards the loopback port of a trusted host with strict host-key checks.
+The host can see destinations. Both ports default to 17650.
+Stop foreground clients with Ctrl+C. Configure SOCKS5 and remote DNS in each app.
+Run mogra doctor or mogra-client --check to test the local greeting only.
+.SH SELECTED PROGRAM
+Run mogra app after starting a Linux automatic room. Bubblewrap starts
+an executable under /usr with a temporary home and loopback only.
+The inner SOCKS port is 17650. ALL_PROXY and all_proxy request remote DNS.
+The --wayland option exposes the display. Standard input is closed.
+Use trusted programs only. No device-wide rules are installed.
 .SH ISOLATED FIREFOX
 Run mogra browser in a Wayland session after starting an automatic room.
 Requires native Firefox, bubblewrap and permitted user and network namespaces.

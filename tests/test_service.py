@@ -131,6 +131,7 @@ class LocalCircuit(unittest.TestCase):
                 onion(live_hs)
                 server(Origin, 4747)  # Chutney's v3 service maps 5858 to this origin.
             ip_port = free_port()
+            listen = free_port()
             nodes = []
             daemons = []
             for i, ip in enumerate(ips):
@@ -143,6 +144,8 @@ class LocalCircuit(unittest.TestCase):
                 ok("ssh-add", str(login))
                 permitted = (f"{ips[i+1]}:{ports[i+1]}" if i < 2 else
                              f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]} 127.0.0.1:{ip_port}')
+                if i == 0:
+                    permitted += f" 127.0.0.1:{listen}"
                 if i == 2 and live_hs:
                     permitted += f" 127.0.0.1:{live_tor_port}"
                 config = d / f"sshd-{i}.conf"
@@ -176,7 +179,6 @@ MaxSessions 0
             xsiar("sign-keygen", owner, *pw)
             for holder in (alice, bob):
                 xsiar("keygen", holder, "--sign", owner, *pw)
-            listen = free_port()
             clear, packet = d / "route.json", d / "route.xs3"
             profile = dict(version=1, listen_port=listen, tor_port=tor.server_address[1],
                            relays=nodes, sites={"lab.xsmog": ONION})
@@ -209,13 +211,15 @@ MaxSessions 0
                     print(path.read_text()[-2000:], file=sys.stderr)
                 raise exc
             self.assertIn(str(listen), ok(*mogra("status")))
+            from forward_lab import verify_forward
+            verify_forward(listen, nodes[0], d, ONION)
             self.assertNotEqual(call(*start).returncode, 0)
             from iplink_relays import exercise
             asyncio.run(exercise(profile, d / "ip-route", ip_port))
 
-            def get(url):
+            def get(url, timeout=6):
                 return call("curl", "--noproxy", "", "--proxy", f"socks5h://127.0.0.1:{listen}",
-                            "--max-time", "6", "--silent", "--show-error", url)
+                            "--max-time", str(timeout), "--silent", "--show-error", url)
             public = f"http://localhost:{origin.server_address[1]}/"
             self.assertEqual(get(public).stdout, "web-ok!")
             self.assertEqual(get("http://" + ONION + "/").stdout, "tor-ok!")
@@ -237,12 +241,12 @@ MaxSessions 0
             if live_hs:
                 deadline = time.monotonic() + 140
                 while True:
-                    response = get(f"http://{live_hs}:5858/")
+                    response = get(f"http://{live_hs}:5858/", timeout=25)
                     if response.stdout == "web-ok!" or time.monotonic() >= deadline:
                         break
                     time.sleep(1)
                 self.assertEqual(response.stdout, "web-ok!", response.stderr)
-                alias = get("http://native.xsmog:5858/")
+                alias = get("http://native.xsmog:5858/", timeout=25)
                 self.assertEqual(alias.stdout, "web-ok!", alias.stderr)
                 print("Fetched origin over real Tor by v3 hostname and signed .xsmog alias.")
             # Drop this session's SSH transport while the SOCKS listener is active.

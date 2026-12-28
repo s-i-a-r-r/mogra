@@ -1,5 +1,14 @@
 # MOGRA changes
 
+## 0.3.0a4 · Alpha
+
+- Run a selected Linux program with `mogra app` in a temporary loopback-only namespace.
+- Use `mogra connect` or `mogra-client` with existing local routers or a private Linux host over SSH.
+- Check a local SOCKS listener with `mogra doctor` without sending a destination.
+- Add client jobs for Linux, macOS and Windows. Document experimental Android CLI use.
+- Exercise the forwarded room, isolated curl and portable Tor path in private labs. Wait for Chutney bootstrap before fetching a site.
+- [Choose an app](docs/apps.md) · [Testing](docs/testing.md) · [Limitations](docs/testing.md#unverified-areas)
+
 ## 0.3.0a3 · Alpha
 
 - Added [mogra browser](docs/browser.md) for isolated Firefox sessions on compatible Linux Wayland desktops.

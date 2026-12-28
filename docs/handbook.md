@@ -1,8 +1,19 @@
 # MOGRA service handbook
 
-Linux development snapshot 0.3.0a3 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
+Development snapshot 0.3.0a4 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
 
 [How routing works](#how-routing-works) · [Install and connect](#install-and-connect) · [Browse three kinds of site](#browse-three-kinds-of-site) · [Publish a native site](#publish-a-native-site) · [Keys and connections](#keys-and-connections) · [Rooms and stored identities](#rooms-and-stored-identities) · [Privacy boundaries](#privacy-boundaries) · [Troubleshoot a connection](#troubleshoot-a-connection) · [Commands and SSH profiles](#commands-and-ssh-profiles) · [Tests and source map](#tests-and-source-map)
+
+## Choose a client
+
+[Platform instructions and debugging](apps.md) · [Test results](testing.md)
+
+| Need | Start here |
+| --- | --- |
+| Local Tor and optional I2P | `mogra-client --tor-port 9050` with optional `--sam-port 7656` |
+| Private Linux host | `mogra-client --ssh user@host` with an independently verified host key |
+| Selected Linux process | `mogra app -- curl --fail https://example.org/` |
+| Listener diagnostic | `mogra doctor` or `mogra-client --check` |
 
 ## Isolated Firefox
 
@@ -279,7 +290,7 @@ To run the broader suite, use `python -m unittest discover -v -s tests`. The rel
 
 | Question | Open |
 | --- | --- |
-| Which checks passed in the release? | [29 individual results](testing.md#individual-tests) |
+| Which checks passed in the release? | [39 individual results](testing.md#individual-tests) |
 | Which checks used real routers or TUN devices? | [Integration checks](testing.md#integration-checks) |
 | Did the wheel pass its checks? | [Package checks](testing.md#package-checks) |
 | What still needs verification? | [Coverage gaps](testing.md#unverified-areas) |

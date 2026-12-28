@@ -1,6 +1,6 @@
 # MOGRA private IP network pilot
 
-**Development build 0.3.0a3.** This build adds a foreground IP link between two enrolled Linux endpoints. Operators supply three SSH relays. The client authenticates each relay against the signed XSIAR route profile. The two endpoint processes also authenticate each other using separately enrolled XSIAR verification keys. They exchange signed, encrypted packets. No Lokinet, Tor or I2P process participates in this IP path.
+**Development build 0.3.0a4.** This build adds a foreground IP link between two enrolled Linux endpoints. Operators supply three SSH relays. The client authenticates each relay against the signed XSIAR route profile. The two endpoint processes also authenticate each other using separately enrolled XSIAR verification keys. They exchange signed, encrypted packets. No Lokinet, Tor or I2P process participates in this IP path.
 
 ## How a packet travels
 
