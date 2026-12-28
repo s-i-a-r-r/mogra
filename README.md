@@ -26,7 +26,7 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 | --- | --- | --- |
 | Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [39/39 and private network labs](docs/testing.md) |
 | Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533) |
-| macOS | Python client with local routers or OpenSSH | [5/5 on an earlier build · latest run pending](https://github.com/s-i-a-r-r/mogra/actions/runs/52225147821/job/161499939553) |
+| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726) |
 | Android | [Experimental Termux command line](docs/apps.md#android-command-line) | Device untested. No APK or VPN service. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](docs/apps.md)

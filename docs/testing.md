@@ -9,7 +9,7 @@
 | Linux with private Tor | ✅ 39/39 | [Same job, second run][relay] |
 | Linux portable client | ✅ 6/6 | [Linux job][linux] |
 | Windows portable client | ✅ 6/6 | [Windows job][win] |
-| macOS portable client | 5/5 on an earlier build · latest run pending | [macOS job][mac] |
+| macOS portable client | ✅ 6/6 | [macOS job][mac] |
 | Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
 The six client methods are part of the 39. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. Only Linux runs live private routing engines.
@@ -20,7 +20,7 @@ For live results open [GitHub Actions](https://github.com/s-i-a-r-r/mogra/action
 
 ## Individual tests
 
-[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service)
+[Browser](#browser) · [Privacy](#privacy) · [Native sites](#native-sites) · [IP links](#ip-links) · [Service](#service) · [Selected apps](#selected-apps) · [Portable client](#portable-client)
 
 ### Browser
 
@@ -177,6 +177,6 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 [automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153735
 [linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153147
 [win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225533051/job/161501153533
-[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52225147821/job/161499939553
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52226027681/job/161502724726
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744

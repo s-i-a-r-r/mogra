@@ -17,7 +17,7 @@ Use Python 3.11 or newer. The commands below start in a checkout of [MOGRA](http
 | Windows PowerShell | `py -3.12 -m venv .venv` then `.\.venv\Scripts\python.exe -m pip install .` | `.\.venv\Scripts\mogra-client.exe --help` |
 | Android / Termux | Experimental source mode below | `python -m mogra.client --help` |
 
-On Linux and macOS, activate with `. .venv/bin/activate`. In PowerShell use the executable path above in place of `mogra-client`. Use `curl.exe` for curl examples. All three desktop entry points use the same portable client.
+On Linux and macOS, activate with `. .venv/bin/activate`. In PowerShell use the executable path above in place of `mogra-client`. Use `curl.exe` for curl examples. The desktop commands use the same portable client.
 
 ### Android command line
 
