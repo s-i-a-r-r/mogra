@@ -8,6 +8,10 @@ The [PyPI workflow](../.github/workflows/publish.yml) ships the Python service a
 
 ## Android release
 
+![Build with a test key, verify on ARM64, obtain owner approval and verify the signed download](assets/pocket-release.svg)
+
+**0.3.0 status** · The protected signing environment is configured. The physical ARM64 review is pending. No production APK has been approved. [Test record template](device-test.md) · [Public certificate fingerprint](android.md#verify-a-release-download)
+
 A version in the source tree identifies the build target. Only a published GitHub release with its APK and checksum is intended for installation. The signing workflow requires owner approval. Routine Android builds keep test APKs on the runner.
 
 | Stage | Evidence required | Where to check |
@@ -18,6 +22,8 @@ A version in the source tree identifies the build target. Only a published GitHu
 | 4 · Distribution | Signed APK and SHA256SUMS downloaded again and compared | [Manual release workflow](../.github/workflows/android-release.yml) |
 
 ## Physical device test
+
+[Use the nine-case worksheet](device-test.md) to record expected and observed paths before entering any revision in GitHub.
 
 Use a dedicated phone, synthetic data and a network you control. Keep packet captures and device identifiers local. Record the exact commit, Android version, CPU architecture, scope, actions and observed results. Run `bash android/build.sh` from a clean checkout and install only the local test APK on that phone with `adb install android/build/emulator.apk`. Remove old test installations first if necessary. Test signing identities change on each build.
 
@@ -33,6 +39,18 @@ Use a dedicated phone, synthetic data and a network you control. Keep packet cap
 Stop on any unexplained traffic or failed check. After reviewing the evidence, a maintainer records the full 40-character commit in the repository variable. This is a human attestation. The workflow checks the revision and cannot verify the underlying physical observations. A different commit needs a new review.
 
 ## First Android signing key
+
+**Existing MOGRA maintainers** · Skip first-time creation for this app. The original certificate is already [pinned](android.md#verify-a-release-download). An update must keep the established signing identity. The setup commands below apply only to a new installation of the release infrastructure.
+
+| If this happens | Next action |
+| --- | --- |
+| Checking a backup | Restore a separate copy in a private directory. Use `keytool -list -v` with the password prompt. Compare the full certificate SHA-256, ignoring colons and case. |
+| Setup returns 403 | Check the account, repository and Environments permissions. Inspect existing names before retrying. Keep credentials out of shell history. |
+| Only some settings appear | Stop. Review the four names below and the certificate variable. Use the original identity and fill only missing entries. |
+| The key or password may be exposed | Pause signing. Revoke affected automation credentials and review access and workflow history before authorizing another build. |
+| Backup verification fails | Do not overwrite the original, generate a replacement or change the pin. Investigate before releasing. |
+
+A temporary development workspace can expire. Keep an independent encrypted backup and its password in separate trusted locations. Never attach either to a support ticket.
 
 Create the identity on a trusted machine with Python 3.11+, JDK 17 and the GitHub CLI. The computer that holds the backup can be different from the phone used for testing. Use the project root and a new directory outside the checkout.
 
@@ -56,7 +74,7 @@ Replace the last path with the mounted backup. Verify the GitHub account and the
 2. Store `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` as environment secrets. Use the permanent Android app signing identity and maintain an independent encrypted backup. Never put keys or passwords in Git, issues, workflow inputs or chat.
 3. Set the environment variable `ANDROID_CERT_SHA256` to the independently verified public certificate SHA-256, with 64 hexadecimal characters and no separators. The signer compares it before signing and checks the finished APK again.
 4. Review the commit and test records. Choose **Release MOGRA Pocket** on main, enter the exact stable version and review the pending deployment. The build job has no signing credentials. The signing job has no repository write permission. The publication job receives the signed APK and digest.
-5. Check the release tag, version, SHA256SUMS and signer before distributing the link. Existing tags are rejected. Preserve the signing identity and increase Android versionCode on every update. If verification fails, stop distribution and investigate before authorizing another release.
+5. [Verify the downloaded APK](android.md#verify-a-release-download), release tag, version, SHA256SUMS and signer before distributing the link. Existing tags are rejected. Preserve the signing identity and increase Android versionCode on every update. If verification fails, stop distribution and investigate before authorizing another release.
 
 The build checks the [unsigned APK inventory](../android/verify_input.py) before creating the disposable emulator copy. It compares the input checksum before and after emulator tests. The protected job checks the downloaded input against that digest and repeats the inventory check before the step that uses the signing key. The certificate and alignment checks apply to the finished APK.
 

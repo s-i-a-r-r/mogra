@@ -13,6 +13,7 @@ Development snapshot 0.3.0 · XSIAR dependency 0.8.1 · [Offline privacy audit](
 | Local Tor and optional I2P | `mogra-client --tor-port 9050` with optional `--sam-port 7656` |
 | Private Linux host | `mogra-client --ssh user@host` with an independently verified host key |
 | Selected Linux process | `mogra app -- curl --fail https://example.org/` |
+| Android phone | [Pocket routing and coverage](android.md) · [Verify the APK](android.md#verify-a-release-download) |
 | Listener diagnostic | `mogra doctor` or `mogra-client --check` |
 
 ## Isolated Firefox
@@ -290,7 +291,7 @@ To run the broader suite, use `python -m unittest discover -v -s tests`. The rel
 
 | Question | Open |
 | --- | --- |
-| Which checks passed in the release? | [39 individual results](testing.md#individual-tests) |
+| Which checks passed in the recorded build? | [42 individual results](testing.md#individual-tests) |
 | Which checks used real routers or TUN devices? | [Integration checks](testing.md#integration-checks) |
 | Did the wheel pass its checks? | [Package checks](testing.md#package-checks) |
 | What still needs verification? | [Coverage gaps](testing.md#unverified-areas) |
@@ -299,9 +300,11 @@ To run the broader suite, use `python -m unittest discover -v -s tests`. The rel
 
 [CLI and arguments](../mogra/__main__.py) · [Room lifecycle](../mogra/daemon.py) · [Router startup](../mogra/automatic.py) · [SOCKS routing](../mogra/proxy.py) · [I2P interface](../mogra/sam.py) · [Publisher identity](../mogra/site.py) · [XSIAR handshake and records](../mogra/native.py) · [CI workflow](../.github/workflows/mogra.yml)
 
-[Verified baseline CI run](https://github.com/s-i-a-r-r/mogra/actions/runs/51994817757) · [MOGRA repository](https://github.com/s-i-a-r-r/mogra) · [XSIAR library](https://github.com/s-i-a-r-r/xsiar) · [Tor onion services](https://community.torproject.org/onion-services/overview/) · [I2P SAM protocol](https://i2p.net/en/docs/api/samv3/)
+[Verified baseline CI run](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930) · [MOGRA repository](https://github.com/s-i-a-r-r/mogra) · [XSIAR library](https://github.com/s-i-a-r-r/xsiar) · [Tor onion services](https://community.torproject.org/onion-services/overview/) · [I2P SAM protocol](https://i2p.net/en/docs/api/samv3/)
 
 ## Managed Tor recovery
+
+[Follow the troubleshooting diagram](apps.md#when-tor-stops-intermittently)
 
 A running automatic room keeps its SOCKS listener bound when its Tor child exits. New Tor requests can fail until a replacement is ready. Existing streams are lost and MOGRA never replays them. Native I2P requests use a separate path. Run `mogra status` to see whether the socket is being restored. A listening socket does not prove circuit readiness.
 

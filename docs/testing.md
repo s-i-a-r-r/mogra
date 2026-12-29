@@ -1,6 +1,7 @@
 # MOGRA test results
 
-**[Recorded baseline][run] · 42 distinct methods**
+**[Recorded baseline][run] · 42 distinct Python methods** · [Commit 8a5d4ca](https://github.com/s-i-a-r-r/mogra/commit/8a5d4cab41540d2c8b3c34c6f5ac43c88bf730cc)
+
 [Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas)
 
 | Target | Method results | Evidence |
@@ -10,7 +11,8 @@
 | Linux portable client | ✅ 6/6 | [Linux job][linux] |
 | Windows portable client | ✅ 6/6 | [Windows job][win] |
 | macOS portable client | ✅ 6/6 | [macOS job][mac] |
-| [Android APK](android.md) | Separate lab | [Pocket workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) |
+| [Android APK](android.md) | Emulator passed | [Android 15 job](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) |
+| Physical ARM64 phone | **Untested** | [Protocol and results sheet](device-test.md) |
 | Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
 The six client methods are part of the 42. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. The private Tor and I2P labs run on Linux. The Android tests use a loopback fixture.
@@ -142,9 +144,17 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 
 ## Android checks
 
+**[Recorded pass · 8a5d4ca](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706)** · The table below describes the checks in that job. It includes four release policy tests, four unsigned package tests and a disposable signing setup test with GitHub writes mocked. It exercises the bridge, APK and synthetic Android clients separately from the Python service. The test signer is disposable. No production APK was issued.
+
+**Download verifier added after this baseline** · [Five unit tests](../android/test/download.py) cover a matching fixture, altered checksums and filenames, signer mismatch or extra signers, wrong application metadata and SDK failure. The [build test](../android/test/release.sh) additionally runs Android SDK tools on a real disposable APK, first with its fixture pin and then with the production verifier, which must reject it. [See the latest run](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml).
+
+### Earlier timing failures
+
 **[Earlier Android 15 x86-64 emulator pass](https://github.com/s-i-a-r-r/mogra/actions/runs/52271645592/job/161649857452)** · The separate manual SOCKS and three VPN scope checks below used synthetic traffic. A later runner failed to locate the first button after launching the app. The harness now waits for the activity before starting network deadlines. A [post-merge run](https://github.com/s-i-a-r-r/mogra/actions/runs/52273268786/job/161655230083) also encountered a missing UI dump during VPN activation. The harness retries a missing screen read without repeating a tap or relaxing network assertions.
 
 [Android test workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Test program](../android/test/device.py) · [Install and debug](android.md)
+
+### Recorded coverage
 
 | Check | Required result |
 | --- | --- |
@@ -165,7 +175,7 @@ The first emulator run that reached VPN consent [caught a missing class](https:/
 
 ## Package checks
 
-**0.3.0 release target** · See the platform jobs above for install checks. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
+**[0.3.0 package job · passed at 8a5d4ca](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779176)** · Two release-policy tests, wheel and source archive build, strict Twine checks, dependency check, installed manual and 42 installed tests outside the source directory. No upload was attempted in this verification job. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
 
 ### Historical package run · 0.3.0a3
 
@@ -200,16 +210,19 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 | Privacy regressions | `python -m unittest discover -v -s tests -p test_privacy.py` |
 | All eight test modules | `python -m unittest discover -v -s tests` |
 | Linux integrations | [Service workflow](../.github/workflows/mogra.yml) |
-| Package verification | [Release workflow](../.github/workflows/publish.yml) · Running this workflow also attempts publication. |
+| Package verification without publishing | Use the **Verify distributions without publishing** job in the [service workflow](../.github/workflows/mogra.yml). |
+| Download verifier, synthetic inputs | `python3 android/test/download.py -v` |
+| Android metadata and input policy | `python3 android/test/policy.py -v` then `python3 android/test/package.py -v` |
+| Backup and provisioning with mocked writes | `python3 android/test/setup.py -v` with JDK and Python 3.11+ |
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660519744
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520239
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520510
-[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520359
-[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520290
-[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520297
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779091
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779264
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882778633
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779177
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779560
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779048
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744

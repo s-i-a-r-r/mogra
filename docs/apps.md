@@ -106,3 +106,26 @@ The inner port stays 17650 even for a different room. Inside the namespace, stdi
 The doctor sends only a three-byte SOCKS greeting to loopback. It checks the reply format. It cannot authenticate the listener, prove a circuit was built or inspect app traffic. Use a fresh profile, synthetic markers and a site you control when testing. Keep captures private. Share only software versions, a redacted command, the failure stage and the exit code.
 
 [All tests](testing.md) · [Service handbook](handbook.md) · [Browser limits](browser.md) · [Back to README](../README.md)
+
+## When Tor stops intermittently
+
+```mermaid
+flowchart TD
+  A["Close the affected app"] --> B{"Who runs Tor?"}
+  B -->|Linux room| C{"mogra status"}
+  C -->|Running| D["Check the listener with mogra doctor"]
+  C -->|Stopped| E["Check Tor, i2pd and the room port"]
+  E --> F["Start the room again"]
+  F --> D
+  B -->|Phone or portable client| G["Restore the provider or SSH forward"]
+  G --> H["Check the selected upstream and port"]
+  H --> I["Retry a fresh request to your test site"]
+  D --> I
+  I --> J{"Expected route observed?"}
+  J -->|Yes| K["Reopen the selected app"]
+  J -->|No| L["Keep the app closed and inspect local evidence"]
+```
+
+A running Linux automatic room waits **1, 3 and 9 seconds** before successive Tor replacements. Three replacements exhaust the budget for that room lifetime. Bootstrap can take longer than those delays. A failed launch, i2pd exit or exhausted budget can close the room. Explicit stop cancels recovery. Existing streams break, so check whether a request completed before trying it again.
+
+For the default room, check `mogra status` and `mogra doctor`. For a room named `work` on port 17651, use `mogra status --room work` and `mogra doctor --listen-port 17651`. A valid SOCKS greeting alone cannot confirm a working circuit. Keep proxy DNS enabled and never switch to direct access as an automatic retry. See [Android provider recovery](android.md#3--diagnose).

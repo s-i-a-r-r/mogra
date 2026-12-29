@@ -12,13 +12,16 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 
 ![Choose coverage, a route and destinations](docs/assets/pocket.svg)
 
-**Android release status** · [Build and emulator checks](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [All test cases](docs/testing.md#android-checks)
+**Pocket 0.3.0 is awaiting a physical Android test.** The permanent signing identity is configured. There is no approved 0.3.0 APK yet. The Python service ships separately.
 
-| Build and test | Owner verification | Install |
+| Stage | Status | Evidence or next action |
 | --- | --- | --- |
-| ARM64 and x86-64 package · Android 15 emulator | [Permanent key and backup](docs/production.md#first-android-signing-key) · [Physical ARM64 test](docs/production.md#physical-device-test) | [Signed APK and checksum](https://github.com/s-i-a-r-r/mogra/releases) after approval |
+| Build and emulator | Passed at `8a5d4ca` | [Android 15, x86-64 · both ABIs packaged](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) |
+| Signing setup | Configured | [Public certificate and verification steps](docs/android.md#verify-a-release-download) |
+| Physical ARM64 | **Untested** | [Nine checks on a dedicated phone](docs/device-test.md) |
+| Production APK | Pending review | [Release procedure](docs/production.md) · [GitHub releases](https://github.com/s-i-a-r-r/mogra/releases) |
 
-Only install a signed APK listed in GitHub Releases. Unsigned build inputs and disposable emulator copies are for testing. If no stable release is listed, there is no approved APK yet.
+Do not install an unsigned Actions artifact or an earlier test APK. They cannot establish the production signer's identity.
 
 **Android 10+ · ARM64 or x86-64.** Start a local Tor SOCKS provider or forward a private Linux room first. Pick a route and coverage, then tap **Start proxy**. Approve Android’s VPN prompt for browser, app or system coverage. Manual SOCKS5 also works with compatible apps.
 
@@ -47,12 +50,12 @@ System-wide covers the current Android profile with an explicit upstream-app exc
 
 ## Platforms
 
-| Platform | What runs here | Verified for this build |
+| Platform | What runs here | Evidence at `8a5d4ca` |
 | --- | --- | --- |
 | Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [42/42 and private network labs](docs/testing.md) |
-| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520290) |
-| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520297) |
-| Android | [Pocket APK](docs/android.md) and [experimental Termux command line](docs/apps.md#android-command-line) | [Coverage limits](docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864262/job/161660518462) · Physical phones untested. |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779560) |
+| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779048) |
+| Android | [Pocket APK](docs/android.md) and [experimental Termux command line](docs/apps.md#android-command-line) | [Coverage limits](docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) · Physical phones untested. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](docs/apps.md)
 
@@ -156,7 +159,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+**42 distinct Python tests at `8a5d4ca`** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
 | Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |
@@ -256,6 +259,17 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 </details>
 
+### Android and distribution checks
+
+| Check | Result at `8a5d4ca` | Boundary |
+| --- | --- | --- |
+| [Manual SOCKS5](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) | Passed login, wrong password, restart and loss of upstream | Local test service |
+| [Browser, one app, system](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) | Passed VPN denial, route inspection, mapped DNS and certificate-checked HTTPS | Android 15 emulator, synthetic apps |
+| [Python distributions](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779176) | Wheel and source archive passed strict checks. Installed wheel passed 42 tests. | No upload in this job |
+| [Phone and network changes](docs/device-test.md) | Untested | Physical ARM64 approval required |
+
+[Android cases](docs/testing.md#android-checks) · [Reproduce tests](docs/testing.md#reproduce-a-result) · [Release status](docs/production.md)
+
 ### Integration results
 
 | Test | Observed in the Linux lab |
@@ -280,6 +294,8 @@ An earlier Tor fixture timed out and passed on rerun. Graphical Wayland sessions
 Use a trusted single-user host. Local programs can reach SOCKS and SAM. Keep HTTPS certificate checks enabled. **No live packet capture was performed in the offline review.**
 
 ## Debug a connection
+
+**Tor stopped?** [Follow the recovery diagram](docs/apps.md#when-tor-stops-intermittently) · [Android troubleshooting](docs/android.md#3--diagnose) · [Check a downloaded APK](docs/android.md#verify-a-release-download)
 
 | Symptom | Run or check | What to do next |
 | --- | --- | --- |

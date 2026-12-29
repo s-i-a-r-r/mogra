@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="456" viewBox="0 0 960 456" role="img" aria-labelledby="title desc">
+<title id="title">MOGRA Pocket release path</title>
+<desc id="desc">Build and test with a disposable key. Review routing on physical ARM64 hardware. Approve signing by the permanent identity. Verify the published APK and checksum.</desc>
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#071c27"/><stop offset="1" stop-color="#103c40"/></linearGradient>
+ <g id="tile"><rect width="438" height="154" rx="17" fill="#11323b" stroke="#396069"/></g>
+</defs>
+<rect width="960" height="456" rx="25" fill="url(#sky)"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f3fbf7">
+ <text x="36" y="55" font-size="32" font-weight="bold">From build to install</text>
+ <text x="921" y="52" font-size="17" font-weight="bold" letter-spacing="3" text-anchor="end" fill="#81e8cb">MOGRA  /  POCKET</text>
+ <g transform="translate(32 84)">
+ <use href="#tile"/>
+ <g stroke="#80e2c5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="24" y="24" width="48" height="36" rx="5"/><path d="M36 70h24M48 60v10M36 42l8 8 16-17"/></g>
+ <text x="96" y="37" fill="#80e2c5" font-size="16" font-weight="bold" letter-spacing="2">01   AUTOMATED</text>
+ <text x="96" y="71" font-size="26" font-weight="bold">Build and test</text>
+ <text x="25" y="108" font-size="19">Package both architectures.</text><text x="25" y="134" font-size="19">Run the Android 15 emulator.</text>
+ </g>
+ <g transform="translate(490 84)">
+ <rect width="438" height="154" rx="17" fill="#3a3528" stroke="#e2b458" stroke-width="2"/>
+ <g stroke="#ffd482" stroke-width="3" fill="none" stroke-linecap="round"><rect x="32" y="17" width="32" height="57" rx="6"/><path d="M45 24h6M45 66h6M41 44h14M48 37v14"/></g>
+ <text x="96" y="37" fill="#ffd482" font-size="16" font-weight="bold" letter-spacing="2">02   PHYSICAL DEVICE</text>
+ <text x="96" y="71" font-size="26" font-weight="bold">Test on ARM64</text>
+ <text x="25" y="108" font-size="19">Check DNS, app scope and failures.</text><text x="25" y="134" font-size="19">Record the exact commit tested.</text>
+ </g>
+ <g transform="translate(32 260)">
+ <use href="#tile"/>
+ <g stroke="#a6cfff" fill="none" stroke-width="3" stroke-linejoin="round"><path d="M48 17l24 10v17q0 19-24 30-24-11-24-30V27Z"/><circle cx="48" cy="40" r="6"/><path d="M48 46v10"/></g>
+ <text x="96" y="37" fill="#a6cfff" font-size="16" font-weight="bold" letter-spacing="2">03   OWNER REVIEW</text>
+ <text x="96" y="71" font-size="26" font-weight="bold">Approve signing</text>
+ <text x="25" y="108" font-size="19">Match the revision and input hash.</text><text x="25" y="134" font-size="19">Sign with the permanent key.</text>
+ </g>
+ <g transform="translate(490 260)">
+ <use href="#tile"/>
+ <g stroke="#a6cfff" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M48 19v35m-14-14 14 14 14-14M25 54v15h46V54"/></g>
+ <text x="96" y="37" fill="#a6cfff" font-size="16" font-weight="bold" letter-spacing="2">04   DOWNLOAD</text>
+ <text x="96" y="71" font-size="26" font-weight="bold">Verify the APK</text>
+ <text x="25" y="108" font-size="19">Check the file hash, signer, app ID</text><text x="25" y="134" font-size="19">and version before installing.</text>
+ </g>
+</g>
+</svg>
