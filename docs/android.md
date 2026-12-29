@@ -1,12 +1,12 @@
 # MOGRA Pocket · Android client
 
-**0.3.0 is pending physical device review.** [Verify a future release](#verify-a-release-download) · [Phone worksheet](device-test.md) · [Connection problems](#3--diagnose)
+**[Download MOGRA Pocket 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/MOGRA-Pocket-0.3.0.apk)** · [SHA256SUMS](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/SHA256SUMS) · [Verify the APK](#verify-a-release-download) · [Connection problems](#3--diagnose)
 
 ![Choose coverage, then a route](assets/pocket.svg)
 
 [Stable releases](https://github.com/s-i-a-r-r/mogra/releases) · [Production checklist](production.md) · [Source](../android) · [Tests](testing.md) · [Termux alternative](apps.md#android-command-line)
 
-**Requires Android 10+ on arm64 or x86-64 and an existing upstream.** Pocket is a local routing client. It has no embedded Tor, SSH, I2P or XSIAR engine. Install only from a published stable GitHub release. Check the APK against its SHA256SUMS and the trusted signing certificate. Earlier CI builds used disposable signing keys and require removal before a production installation. A missing release means there is no approved APK to install.
+**Requires Android 10+ on arm64 or x86-64 and an existing upstream.** Pocket is a local routing client. It has no embedded Tor, SSH, I2P or XSIAR engine. Verify the download, open the APK on the phone and follow Android’s installation prompts. Choose your provider and coverage below.
 
 ## 1 · Choose a route
 
@@ -49,6 +49,7 @@ Press **Start proxy** and approve Android’s VPN request for the first three op
 
 | What you see | Check |
 | --- | --- |
+| Installation reports a package conflict | Check the installed app’s signing identity. A different signer prevents an in-place update. Removing an existing installation erases its local data. |
 | Upstream unavailable | Start the provider first. Check the port, authentication mode and SSH session. Pocket probes only loopback. |
 | Port 17650 is busy | Stop the conflicting proxy. The SSH forward on the phone belongs on 17652. |
 | VPN failed at library | Use the signed release with the matching CPU architecture. |
@@ -66,13 +67,19 @@ Run `bash android/build.sh` on Linux with JDK 17, zip, OpenSSL, Git and Android 
 
 ## Verify a release download
 
-**Wait for a stable [GitHub release](https://github.com/s-i-a-r-r/mogra/releases) containing both files.** The service package, unsigned Actions inputs and old test builds do not provide the production APK. No keystore, GitHub token or password is needed to check a download.
+Download the [APK](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/MOGRA-Pocket-0.3.0.apk) and [checksum](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/SHA256SUMS) from [v0.3.0](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0) into the same folder. Verification uses public information.
 
 | Check | Expected for 0.3.0 |
 | --- | --- |
 | Files in one directory | `MOGRA-Pocket-0.3.0.apk` and `SHA256SUMS` |
 | Package | `net.xsiar.mogra` · version 0.3.0 · build 2 |
 | Signer | Exactly one, matching the public certificate below |
+
+**APK file SHA-256 · 0.3.0**
+
+```text
+6bec36a5af7a59fe07202cbaf040550ae11c07a4357a2fa5cb85ac3f8cdb009f
+```
 
 **Signing certificate SHA-256** · This identifies the signing key. The APK file hash changes between builds. Keep a trusted copy of this fingerprint apart from the downloads.
 

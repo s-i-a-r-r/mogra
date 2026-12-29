@@ -1,6 +1,6 @@
 ![MOGRA · Tor and I2P routing for selected apps](docs/assets/mogra-banner.svg)
 
-[Install](#quick-start) · [Platforms](#platforms) · [Choose apps](#choose-your-apps) · [Routes](#how-it-works) · [Publish a site](#publish-a-site) · [Troubleshooting](#debug-a-connection)
+[Android APK](#android) · [Linux install](#quick-start) · [Platforms](#platforms) · [Choose apps](#choose-your-apps) · [Routes](#how-it-works) · [Publish a site](#publish-a-site) · [Troubleshooting](#debug-a-connection)
 
 **MOGRA routes selected apps through one local SOCKS5 proxy.** Use Tor for public HTTPS and onion services, or I2P and XSIAR for native `.xsmog` sites. A **room** keeps its own routers, settings and session state.
 
@@ -10,11 +10,24 @@
 
 | Platform | What to use | Setup |
 | --- | --- | --- |
+| Android 10+ | Pocket for a browser, one app or the current profile | [Download APK](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/MOGRA-Pocket-0.3.0.apk) |
 | Linux | Managed rooms, isolated apps, Firefox, site hosting or the portable client | [Quick start](#quick-start) |
 | Windows | Portable client with local routers or a private Linux host | [PowerShell](docs/apps.md#platform-setup) |
 | macOS | Portable client with local routers or a private Linux host | [Terminal](docs/apps.md#platform-setup) |
 
 [GitHub releases](https://github.com/s-i-a-r-r/mogra/releases) · [Platform instructions](docs/apps.md#platform-setup)
+
+## Android
+
+**[Download MOGRA Pocket 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/MOGRA-Pocket-0.3.0.apk)** · [SHA256SUMS](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/SHA256SUMS) · [Verify the APK](docs/android.md#verify-a-release-download)
+
+![Pocket routes for an Android browser, one app or the current profile](docs/assets/pocket.svg)
+
+1. **Start the connection.** Use a local Tor SOCKS provider for HTTPS and onion sites. For native `.xsmog` sites, [forward a private Linux room](docs/android.md#forwarded-linux-room).
+2. **Choose a route and coverage.** Select Browser, One app or System-wide. For System-wide, exclude the app running Tor or SSH. Its traffic stays outside the VPN.
+3. **Tap Start proxy** and approve Android’s VPN prompt. Wait for **VPN active**. Close the selected apps before stopping because Android can restore ordinary networking immediately.
+
+[Route settings and manual SOCKS5](docs/android.md) · [Android troubleshooting](docs/android.md#3--diagnose) · [Release notes](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0)
 
 ## Quick start
 

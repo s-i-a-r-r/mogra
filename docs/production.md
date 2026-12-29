@@ -1,6 +1,6 @@
 # Production release checklist
 
-**Target · 0.3.0**　[Service CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) · [Android CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Stable releases](https://github.com/s-i-a-r-r/mogra/releases)
+**[Pocket 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0)**　[Service CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml) · [Android CI](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml) · [Stable releases](https://github.com/s-i-a-r-r/mogra/releases)
 
 ## Python service
 
@@ -10,7 +10,7 @@ The [PyPI workflow](../.github/workflows/publish.yml) ships the Python service a
 
 ![Build with a test key, verify on ARM64, obtain owner approval and verify the signed download](assets/pocket-release.svg)
 
-**0.3.0 status** · The protected signing environment is configured. The physical ARM64 review is pending. No production APK has been approved. [Test record template](device-test.md) · [Public certificate fingerprint](android.md#verify-a-release-download)
+**0.3.0 released** · The maintainer reported nine physical ARM64 checks passed for [86b7b61](https://github.com/s-i-a-r-r/mogra/commit/86b7b617f5ece141a4f6e853c57ee0f3fc145ab0). The [approved release workflow](https://github.com/s-i-a-r-r/mogra/actions/runs/52421702286) signed the APK with the pinned certificate and verified the checksum after downloading it again. [Device results](device-test.md) · [Public certificate fingerprint](android.md#verify-a-release-download)
 
 A version in the source tree identifies the build target. Only a published GitHub release with its APK and checksum is intended for installation. The signing workflow requires owner approval. Routine Android builds keep test APKs on the runner.
 

@@ -1,6 +1,6 @@
 # MOGRA test results
 
-**[Recorded baseline][run] · 42 distinct Python methods** · [Commit 8a5d4ca](https://github.com/s-i-a-r-r/mogra/commit/8a5d4cab41540d2c8b3c34c6f5ac43c88bf730cc)
+**[Recorded baseline][run] · 42 distinct Python methods** · [Commit 86b7b61](https://github.com/s-i-a-r-r/mogra/commit/86b7b617f5ece141a4f6e853c57ee0f3fc145ab0)
 
 [Individual tests](#individual-tests) · [Integration checks](#integration-checks) · [Package checks](#package-checks) · [Unverified areas](#unverified-areas)
 
@@ -11,8 +11,9 @@
 | Linux portable client | ✅ 6/6 | [Linux job][linux] |
 | Windows portable client | ✅ 6/6 | [Windows job][win] |
 | macOS portable client | ✅ 6/6 | [macOS job][mac] |
-| [Android APK](android.md) | Emulator passed | [Android 15 job](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) |
-| Physical ARM64 phone | **Untested** | [Protocol and results sheet](device-test.md) |
+| [Android APK](android.md) | Emulator passed | [Android 15 job](https://github.com/s-i-a-r-r/mogra/actions/runs/52420536455/job/162155065952) |
+| Physical ARM64 phone | 9/9 reported by maintainer | [Device results for 0.3.0](device-test.md) |
+| Production APK | Signed and downloaded again, checksum matched | [Release run](https://github.com/s-i-a-r-r/mogra/actions/runs/52421702286) |
 | Android / Termux | Untested | [Reproduction steps](apps.md#android-command-line) |
 
 The six client methods are part of the 42. The rows below report Linux results. Script checks are listed separately. On each desktop the portable workflow also attempts installation, dependency checks, both help commands and an XSIAR module import. The desktop client tests use fixtures. The private Tor and I2P labs run on Linux. The Android tests use a loopback fixture.
@@ -144,9 +145,9 @@ Firefox logged graphics and nested sandbox warnings. The headless checks used an
 
 ## Android checks
 
-**[Recorded pass · 8a5d4ca](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706)** · The table below describes the checks in that job. It includes four release policy tests, four unsigned package tests and a disposable signing setup test with GitHub writes mocked. It exercises the bridge, APK and synthetic Android clients separately from the Python service. The test signer is disposable. No production APK was issued.
+**[Recorded pass · 86b7b61](https://github.com/s-i-a-r-r/mogra/actions/runs/52420536455/job/162155065952)** · The table below describes the checks in that job. It includes four release policy tests, four unsigned package tests and a disposable signing setup test with GitHub writes mocked. It exercises the bridge, APK and synthetic Android clients separately from the Python service. The emulator uses a disposable signer. In the [separate release run](https://github.com/s-i-a-r-r/mogra/actions/runs/52421702286), the production certificate matched the expected fingerprint and the published file passed checksum verification.
 
-**Download verifier added after this baseline** · [Five unit tests](../android/test/download.py) cover a matching fixture, altered checksums and filenames, signer mismatch or extra signers, wrong application metadata and SDK failure. The [build test](../android/test/release.sh) additionally runs Android SDK tools on a real disposable APK, first with its fixture pin and then with the production verifier, which must reject it. [See the latest run](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml).
+**Download verifier** · [Five unit tests](../android/test/download.py) cover a matching fixture, altered checksums and filenames, signer mismatch or extra signers, wrong application metadata and SDK failure. The [build test](../android/test/release.sh) additionally runs Android SDK tools on a real disposable APK, first with its fixture pin and then with the production verifier, which must reject it. [See the latest run](https://github.com/s-i-a-r-r/mogra/actions/workflows/android.yml).
 
 ### Earlier timing failures
 
@@ -175,7 +176,7 @@ The first emulator run that reached VPN consent [caught a missing class](https:/
 
 ## Package checks
 
-**[0.3.0 package job · passed at 8a5d4ca](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779176)** · Two release-policy tests, wheel and source archive build, strict Twine checks, dependency check, installed manual and 42 installed tests outside the source directory. No upload was attempted in this verification job. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
+**[0.3.0 package job · passed at 86b7b61](https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155066113)** · Two release-policy tests, wheel and source archive build, strict Twine checks, dependency check, installed manual and 42 installed tests outside the source directory. No upload was attempted in this verification job. The separate [publication workflow](https://github.com/s-i-a-r-r/mogra/actions/workflows/publish.yml) builds and validates the distributions and tests the installed wheel before a release.
 
 ### Historical package run · 0.3.0a3
 
@@ -194,7 +195,7 @@ Publishing is a separate operation. See [release workflow history](https://githu
 
 | Area | What remains open |
 | --- | --- |
-| Android | Physical phones, vendor background restrictions, route transitions, real Tor provider and SSH room on a phone, independent packet capture |
+| Android | Independent review of the device observations and captures, other phone models, vendor background restrictions and longer sessions |
 | Desktop and tracking | Graphical Wayland sessions, redirects, third-party resources and browser recognition across sites |
 | Network | Packet captures at startup and shutdown, DNS outside the fixtures, real circuit reuse, public exits and timing correlation |
 | Host and failure recovery | Other local users, crash dumps, sleep, network changes, sustained overload and an actual full disk |
@@ -217,12 +218,12 @@ Use a disposable Linux host with the project installed. The full suite needs Ope
 
 [README](../README.md) · [Handbook](handbook.md) · [Original offline review](privacy-audit.md) · [Browser limits](browser.md#verification-and-limits)
 
-[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930
-[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779091
-[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779264
-[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882778633
-[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779177
-[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779560
-[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779048
+[run]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412
+[relay]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155065718
+[browser]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155066086
+[automatic]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155066203
+[linux]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155066132
+[win]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155066095
+[mac]: https://github.com/s-i-a-r-r/mogra/actions/runs/52420536412/job/162155065965
 [build]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303365954
 [publish]: https://github.com/s-i-a-r-r/mogra/actions/runs/52164026677/job/161303575744
