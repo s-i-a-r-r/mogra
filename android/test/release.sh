@@ -23,3 +23,30 @@ test ! -e "$work/missing.apk"
 bash sign.sh build/aligned.bin "$work/signed.apk"
 "$bt/apksigner" verify "$work/signed.apk"
 echo "PASS signing key required, signer mismatch refused, expected signer verified"
+
+# Test the download path with a real disposable APK. Only the test process
+# substitutes the fixture pin. The normal CLI must refuse this same file.
+python3 test/download.py -v
+python3 - "$work" <<'PY'
+import hashlib
+import os
+from pathlib import Path
+import sys
+from unittest.mock import patch
+import verify_release as release
+
+root = Path(sys.argv[1])
+apk = root / release.FILENAME
+(root / "signed.apk").rename(apk)
+with apk.open("rb") as stream:
+    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+(root / "SHA256SUMS").write_text(f"{digest}  {apk.name}\n")
+with patch.object(release, "CERT_SHA256", os.environ["ANDROID_CERT_SHA256"]):
+    if release.verify(root) != digest:
+        raise SystemExit("Fixture verification failed")
+PY
+if python3 verify_release.py "$work" > "$work/refusal" 2>&1; then
+  echo "Production verifier accepted a test signer"; exit 1
+fi
+grep -F 'Expected one signer matching the MOGRA production certificate' "$work/refusal"
+echo "PASS download verified with fixture pin, refused by production verifier"

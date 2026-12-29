@@ -6,8 +6,8 @@
 - Require a verified production signer, commit-specific device review and matching CI results for [Android releases](docs/production.md).
 - Remove the disposable APK upload from routine checks and pass VPN configuration directly to the native engine in memory.
 - Test Android VPN scopes with certificate-checked HTTPS and exercise the installed Python wheel without publishing.
-
-
+- Verify downloaded APKs offline against the public certificate, application ID, version and release checksum. [Instructions](docs/android.md#verify-a-release-download)
+- Add a [physical phone worksheet](docs/device-test.md), a [Tor recovery diagram](docs/apps.md#when-tor-stops-intermittently) and links to the recorded package and emulator jobs.
 - [MOGRA Pocket](docs/android.md) adds app, browser and system VPN scopes plus manual SOCKS. The APK needs an existing local Tor provider or forwarded room.
 - A running Linux automatic room can replace an exited Tor process after 1, 3 and 9 seconds, up to three replacements per room lifetime. Existing streams can break. Explicit stop cancels recovery.
 - [Test results](docs/testing.md) cover 42 Python methods. The Android emulator uses separate fixtures.

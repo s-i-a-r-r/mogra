@@ -12,7 +12,7 @@ MOGRA gives selected apps one local SOCKS5 address. It routes ordinary HTTPS and
 
 ![Choose coverage, a route and destinations](https://raw.githubusercontent.com/s-i-a-r-r/mogra/main/docs/assets/pocket.svg)
 
-**Distribution requires a permanent signer and physical device checks.** Only install a signed APK listed in GitHub Releases. Earlier test builds use disposable signing keys.
+**The Python package contains no APK.** Pocket requires physical device testing and owner approval. [Verify the released APK and its certificate](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md#verify-a-release-download) before installation. Earlier test builds use disposable signing keys.
 
 **Android 10+ · ARM64 or x86-64.** Start a local Tor SOCKS provider or forward a private Linux room first. Pick a route and coverage, then tap **Start proxy**. Approve Android’s VPN prompt for browser, app or system coverage. Manual SOCKS5 also works with compatible apps.
 
@@ -41,12 +41,12 @@ System-wide covers the current Android profile with an explicit upstream-app exc
 
 ## Platforms
 
-| Platform | What runs here | Verified for this build |
+| Platform | What runs here | Evidence at `8a5d4ca` |
 | --- | --- | --- |
 | Linux | Managed service, client, isolated apps, Firefox, publisher and IP pilot | [42/42 and private network labs](https://github.com/s-i-a-r-r/mogra/blob/main/docs/testing.md) |
-| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520290) |
-| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519/job/161660520297) |
-| Android | [Pocket APK](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) and [experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | [Coverage limits](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864262/job/161660518462) · Physical phones untested. |
+| Windows | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779560) |
+| macOS | Python client with local routers or OpenSSH | [6/6 client checks and install](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930/job/161882779048) |
+| Android | [Pocket APK](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) and [experimental Termux command line](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#android-command-line) | [Coverage limits](https://github.com/s-i-a-r-r/mogra/blob/main/docs/android.md) · [Android 15 emulator passed](https://github.com/s-i-a-r-r/mogra/actions/runs/52340637041/job/161882778706) · Physical phones untested. |
 
 The desktop client jobs use local test peers. Live private Tor, SSH, I2P and headless browser isolation are tested on Linux only. [Platform setup and limitations](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md)
 
@@ -73,7 +73,7 @@ The desktop client jobs use local test peers. Live private Tor, SSH, I2P and hea
 
 ## Quick start
 
-**1 · Install** on Debian or Ubuntu with Python 3.11+. [Windows, macOS and Android instructions](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#platform-setup)
+**1 · Install** on Debian or Ubuntu with Python 3.11+ once 0.3.0 is published. Until then use [the source installation](https://github.com/s-i-a-r-r/mogra/blob/main/README.md#quick-start). [Windows, macOS and Android instructions](https://github.com/s-i-a-r-r/mogra/blob/main/docs/apps.md#platform-setup)
 
 ```sh
 sudo apt-get install tor i2pd python3-venv
@@ -150,7 +150,7 @@ The persistent publisher signer is separate from the six fresh pairs. Anyone who
 
 ## Test results
 
-**42 distinct tests** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52274864519) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
+**42 distinct Python tests at `8a5d4ca`** · [Recorded GitHub run](https://github.com/s-i-a-r-r/mogra/actions/runs/52340636930) · [Current Actions](https://github.com/s-i-a-r-r/mogra/actions/workflows/mogra.yml)
 
 | Linux test group | Passed | What the checks cover |
 | --- | ---: | --- |

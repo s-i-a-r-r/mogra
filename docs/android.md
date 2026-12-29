@@ -1,5 +1,7 @@
 # MOGRA Pocket · Android client
 
+**0.3.0 is pending physical device review.** [Verify a future release](#verify-a-release-download) · [Phone worksheet](device-test.md) · [Connection problems](#3--diagnose)
+
 ![Choose coverage, then a route](assets/pocket.svg)
 
 [Stable releases](https://github.com/s-i-a-r-r/mogra/releases) · [Production checklist](production.md) · [Source](../android) · [Tests](testing.md) · [Termux alternative](apps.md#android-command-line)
@@ -61,3 +63,34 @@ Press **Start proxy** and approve Android’s VPN request for the first three op
 ## Build and inspect
 
 Run `bash android/build.sh` on Linux with JDK 17, zip, OpenSSL, Git and Android SDK platform 35, Build Tools 35.0.0, NDK 28.2.13676358 and `sdkmanager` on PATH. Set `ANDROID_HOME`. The [workflow](../.github/workflows/android.yml) checks the signature and alignment, then runs a separate test APK on Android 15. Test APKs remain on the runner. A successful push to main stages only the unsigned package input, checksum and revision for one day in Actions. This inspection file cannot be installed. The protected release workflow builds and verifies a fresh input before signing. The [native build](../android/native.sh) pins [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel/tree/b6a06542a08ab274074513228b8cb59bb03411eb) and its submodules. License files are included under `assets/licenses`. The JNI adapter passes the configuration directly to the engine in memory. Session credentials may remain in process memory. The application no longer writes a VPN session file.
+
+## Verify a release download
+
+**Wait for a stable [GitHub release](https://github.com/s-i-a-r-r/mogra/releases) containing both files.** The service package, unsigned Actions inputs and old test builds do not provide the production APK. No keystore, GitHub token or password is needed to check a download.
+
+| Check | Expected for 0.3.0 |
+| --- | --- |
+| Files in one directory | `MOGRA-Pocket-0.3.0.apk` and `SHA256SUMS` |
+| Package | `net.xsiar.mogra` · version 0.3.0 · build 2 |
+| Signer | Exactly one, matching the public certificate below |
+
+**Signing certificate SHA-256** · This identifies the signing key. The APK file hash changes between builds. Keep a trusted copy of this fingerprint apart from the downloads.
+
+```text
+b4ca7f8a1b50239d262af1868b8e24830fc1b52a9b13762012a78c3b4ac909a9
+```
+
+On Linux or macOS, use Python 3.11+, a JDK and Android SDK Build Tools 35.0.0. Set `ANDROID_HOME` to the absolute SDK path. From a trusted checkout matching the release tag, run the [offline verifier](../android/verify_release.py) against the folder containing both downloads.
+
+```sh
+python3 -I android/verify_release.py "$HOME/Downloads"
+```
+
+| Result | Action |
+| --- | --- |
+| `PASS` | The file hash, Android signature, signer, package and version matched. Install only that verified file. This does not test network behavior. |
+| Missing files or SDK | Check the filenames and the SDK path. Confirm both `apksigner` and `aapt` exist under `build-tools/35.0.0`. |
+| Checksum mismatch | Stop. Retrieve the two matching release files again. Never rewrite the checksum to make it pass. |
+| Signer, identity or version mismatch | Do not install. Check the tag and trusted fingerprint independently. Never import a P12 or disable verification. |
+
+[Physical phone worksheet](device-test.md) · [Signing and updates](production.md) · [Network limits](testing.md#unverified-areas)
