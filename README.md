@@ -1,6 +1,6 @@
 ![MOGRA · Tor and I2P routing for selected apps](docs/assets/mogra-banner.svg)
 
-[Android APK](#android) · [Linux install](#quick-start) · [Platforms](#platforms) · [Choose apps](#choose-your-apps) · [Routes](#how-it-works) · [Publish a site](#publish-a-site) · [Troubleshooting](#debug-a-connection)
+[Android APK](#android) · [Linux install](#quick-start) · [Platforms](#platforms) · [Choose apps](#choose-your-apps) · [Routes](#how-it-works) · [Publish a site](#publish-a-site) · [Troubleshooting](#debug-a-connection) · [Citation](#citation)
 
 **MOGRA routes selected apps through one local SOCKS5 proxy.** Use Tor for public HTTPS and onion services, or I2P and XSIAR for native `.xsmog` sites. A **room** keeps its own routers, settings and session state.
 
@@ -142,3 +142,24 @@ Protect the saved publisher identity and its unlock material. Anyone with both c
 | Unexpected direct traffic | Close the app. Check bypass settings and DNS with a synthetic request to your own site. Keep captures private. |
 
 [Detailed diagnosis](docs/apps.md#diagnose) · [Handbook](docs/handbook.md) · [Command manual](man/mogra.1) · [Test results](docs/testing.md) · [Privacy review](docs/privacy-audit.md) · [XSIAR](https://github.com/s-i-a-r-r/xsiar)
+
+## Citation
+
+**[Sivaa Arumugam Ramakrishnan](https://github.com/s-i-a-r-r)** · [MOGRA 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0) · [CITATION.cff](CITATION.cff)
+
+> Ramakrishnan, S. A. (2026). *MOGRA* (Version 0.3.0) [Computer software]. GitHub. https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0
+
+<details>
+<summary>Copy BibTeX</summary>
+
+```bibtex
+@software{ramakrishnan_mogra_0_3_0,
+  author  = {Ramakrishnan, Sivaa Arumugam},
+  title   = {{MOGRA}},
+  version = {0.3.0},
+  year    = {2026},
+  url     = {https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0}
+}
+```
+
+</details>
