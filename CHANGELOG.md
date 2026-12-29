@@ -1,8 +1,10 @@
 # MOGRA changes
 
-## 0.3.0 · Python service and Android build target
+## 0.3.0 · MOGRA Pocket for Android
 
-- Publish the Python service independently after service CI and wheel validation.
+**[Download MOGRA Pocket 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/MOGRA-Pocket-0.3.0.apk)** · [SHA256SUMS](https://github.com/s-i-a-r-r/mogra/releases/download/v0.3.0/SHA256SUMS) · [Release verification](https://github.com/s-i-a-r-r/mogra/actions/runs/52421702286)
+
+- Keep Python package publishing independent of the Android release.
 - Require a verified production signer, commit-specific device review and matching CI results for [Android releases](docs/production.md).
 - Remove the disposable APK upload from routine checks and pass VPN configuration directly to the native engine in memory.
 - Test Android VPN scopes with certificate-checked HTTPS and exercise the installed Python wheel without publishing.

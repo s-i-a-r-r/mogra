@@ -1,6 +1,6 @@
 # MOGRA service handbook
 
-Development snapshot 0.3.0 · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
+[MOGRA Pocket 0.3.0](https://github.com/s-i-a-r-r/mogra/releases/tag/v0.3.0) · XSIAR dependency 0.8.1 · [Offline privacy audit](privacy-audit.md)
 
 [How routing works](#how-routing-works) · [Install and connect](#install-and-connect) · [Browse three kinds of site](#browse-three-kinds-of-site) · [Publish a native site](#publish-a-native-site) · [Keys and connections](#keys-and-connections) · [Rooms and stored identities](#rooms-and-stored-identities) · [Privacy boundaries](#privacy-boundaries) · [Troubleshoot a connection](#troubleshoot-a-connection) · [Commands and SSH profiles](#commands-and-ssh-profiles) · [Tests and source map](#tests-and-source-map)
 
